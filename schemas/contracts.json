@@ -1,0 +1,58 @@
+{
+  "groups": {
+    "fleet_group": "string",
+    "region": "string"
+  },
+  "vehicles": {
+    "vehicle_id": "string",
+    "vehicle_type": "string",
+    "manufacturer": "string",
+    "model_year": "int",
+    "fuel_type": "string",
+    "fleet_group": "string",
+    "service_status": "string"
+  },
+  "trips": {
+    "trip_id": "string",
+    "vehicle_id": "string",
+    "start_timestamp": "timestamp",
+    "end_timestamp": "timestamp",
+    "distance": "double",
+    "fuel_consumed": "double",
+    "idle_duration": "int",
+    "operating_duration": "int"
+  },
+  "maintenance": {
+    "maintenance_id": "string",
+    "vehicle_id": "string",
+    "maintenance_type": "string",
+    "scheduled_date": "date",
+    "completion_date": "date",
+    "maintenance_status": "string",
+    "maintenance_cost": "double",
+    "downtime_hours": "double",
+    "odometer_at_service": "double"
+  },
+  "telemetry": {
+    "event_id": "string",
+    "vehicle_id": "string",
+    "event_timestamp": "timestamp",
+    "ingestion_timestamp": "timestamp",
+    "latitude": "double",
+    "longitude": "double",
+    "speed": "double",
+    "odometer": "double",
+    "fuel_level": "double",
+    "engine_temperature": "double",
+    "engine_hours": "double",
+    "engine_status": "string",
+    "fuel_consumed": "double"
+  },
+  "diagnostics": {
+    "event_id": "string",
+    "vehicle_id": "string",
+    "diagnostic_code": "string",
+    "severity": "string",
+    "event_timestamp": "timestamp"
+  }
+}

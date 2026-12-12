@@ -1,0 +1,20 @@
+{
+  "small": {
+    "vehicles": 1000,
+    "rate": 100,
+    "days": 3,
+    "events": 500
+  },
+  "medium": {
+    "vehicles": 10000,
+    "rate": 500,
+    "days": 7,
+    "events": 5000
+  },
+  "large": {
+    "vehicles": 100000,
+    "rate": 2000,
+    "days": 14,
+    "events": 50000
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "policy": {
+    "schema": [
+      "error",
+      35
+    ],
+    "required": [
+      "error",
+      35
+    ],
+    "references": [
+      "error",
+      30
+    ],
+    "range": [
+      "error",
+      25
+    ],
+    "category": [
+      "error",
+      25
+    ],
+    "business": [
+      "error",
+      25
+    ],
+    "duplicate": [
+      "warning",
+      0
+    ],
+    "freshness": [
+      "warning",
+      0
+    ],
+    "hot_engine": [
+      "warning",
+      0
+    ],
+    "volume": [
+      "error",
+      0
+    ],
+    "completeness": [
+      "error",
+      0
+    ],
+    "reconciliation": [
+      "error",
+      0
+    ]
+  },
+  "stream_error_threshold_pct": 100,
+  "optional": [
+    "completion_date"
+  ],
+  "min_trips_per_vehicle": 0.25,
+  "checks": {
+    "vehicles": {
+      "range": "model_year between 1980 and year(current_date())+1",
+      "category": "service_status in ('Service','Available') and fuel_type in ('Gasoline','Diesel')"
+    },
+    "trips": {
+      "range": "distance between 0.01 and 2000 and fuel_consumed between 0.01 and 500 and idle_duration>=0 and operating_duration between 1 and 1440",
+      "business": "start_timestamp < end_timestamp and date(start_timestamp)=day and idle_duration <= operating_duration and unix_timestamp(end_timestamp)-unix_timestamp(start_timestamp)=operating_duration*60"
+    },
+    "maintenance": {
+      "category": "maintenance_status in ('Open','Completed') and maintenance_type in ('Preventive','Repair')",
+      "range": "maintenance_cost between 0 and 1000000 and downtime_hours between 0 and 24 and odometer_at_service >= 0",
+      "business": "scheduled_date=day and (maintenance_status='Completed')=(completion_date is not null)"
+    },
+    "telemetry": {
+      "range": "speed between 0 and 140 and latitude between -90 and 90 and longitude between -180 and 180 and fuel_level between 0 and 100 and engine_temperature between -40 and 180 and odometer>=0 and engine_hours>=0 and fuel_consumed>=0",
+      "category": "engine_status in ('Running','Idle','Off')",
+      "business": "age_seconds>=-30 and event_timestamp<=ingestion_timestamp and (engine_status='Running' or speed=0)",
+      "freshness": "age_seconds IS NULL OR age_seconds <= 600",
+      "hot_engine": "engine_temperature<=105"
+    },
+    "diagnostics": {
+      "category": "severity in ('Info','Warning','Critical')",
+      "business": "age_seconds>=-30",
+      "freshness": "age_seconds IS NULL OR age_seconds <= 600"
+    }
+  }
+}

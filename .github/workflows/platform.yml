@@ -1,0 +1,29 @@
+name: Docker acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.11"
+      - run: python -m pip install -r requirements.txt
+      - run: python scripts/fleet.py up
+      - run: python scripts/fleet.py sample
+      - run: python scripts/fleet.py integration
+      - run: python scripts/fleet.py recover
+      - run: docker compose run --rm --no-deps airflow-init
+      - run: python scripts/fleet.py dag 2026-01-12
+      - run: docker compose exec -T dashboard python tests/e2e/check_dashboard.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: platform-results
+          path: reports/*.xml
+      - if: always()
+        run: python scripts/fleet.py stop

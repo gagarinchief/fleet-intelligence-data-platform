@@ -1,0 +1,312 @@
+{
+  "captured_at": "2026-12-12T21:11:05.094679+00:00",
+  "unit": {
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "24",
+    "time": "0.557",
+    "timestamp": "2026-12-12T16:07:57.768740-05:00",
+    "cases": [
+      {
+        "classname": "tests.unit.test_kpi",
+        "name": "test_totals_are_weighted",
+        "time": "0.003"
+      },
+      {
+        "classname": "tests.unit.test_policy",
+        "name": "test_threshold[range-0-PASS]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_policy",
+        "name": "test_threshold[range-25-WARN]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_policy",
+        "name": "test_threshold[range-26-FAIL]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_policy",
+        "name": "test_threshold[freshness-90-WARN]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_policy",
+        "name": "test_threshold[reconciliation-1-FAIL]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_policy",
+        "name": "test_threshold[volume-1-FAIL]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_policy",
+        "name": "test_threshold[completeness-2-FAIL]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_policy",
+        "name": "test_db_retry",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_reliability",
+        "name": "test_one_bad_event_does_not_stall_a_partition",
+        "time": "0.000"
+      },
+      {
+        "classname": "tests.unit.test_reliability",
+        "name": "test_malformed_policy",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_reliability",
+        "name": "test_leap_day_and_source_contracts",
+        "time": "0.008"
+      },
+      {
+        "classname": "tests.unit.test_reliability",
+        "name": "test_undelivered_producer",
+        "time": "0.014"
+      },
+      {
+        "classname": "tests.unit.test_reliability",
+        "name": "test_failure_metrics",
+        "time": "0.002"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_repeatable_and_related",
+        "time": "0.010"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_injection[duplicate]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_injection[missing]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_injection[type]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_injection[range]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_injection[late]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_injection[reorder]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_injection[reference]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_injection[malformed]",
+        "time": "0.001"
+      },
+      {
+        "classname": "tests.unit.test_sources",
+        "name": "test_config",
+        "time": "0.001"
+      }
+    ]
+  },
+  "recovery": {
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "2",
+    "time": "145.410",
+    "timestamp": "2026-12-12T16:08:28.706924-05:00",
+    "cases": [
+      {
+        "classname": "tests.e2e.test_recovery",
+        "name": "test_abrupt_restart_and_late_event",
+        "time": "76.776"
+      },
+      {
+        "classname": "tests.e2e.test_recovery",
+        "name": "test_transactional_replay_and_kpis",
+        "time": "68.604"
+      }
+    ]
+  },
+  "coverage": {
+    "lines-valid": "674",
+    "lines-covered": "200",
+    "line-rate": "0.2967"
+  },
+  "integration": "8 passed in 27.79s",
+  "lake_assertions": "1 passed in 9.85s",
+  "airflow": [
+    {
+      "run_id": "manual__2026-01-12T00:00:00+00:00",
+      "state": "success",
+      "data_interval_start": "2026-01-11T00:00:00+00:00",
+      "data_interval_end": "2026-01-12T00:00:00+00:00"
+    },
+    {
+      "run_id": "manual__2026-12-12T00:00:00+00:00",
+      "state": "success",
+      "data_interval_start": "2026-12-11T00:00:00+00:00",
+      "data_interval_end": "2026-12-12T00:00:00+00:00"
+    },
+    {
+      "run_id": "scheduled__2026-12-11T00:00:00+00:00",
+      "state": "success",
+      "data_interval_start": "2026-12-11T00:00:00+00:00",
+      "data_interval_end": "2026-12-12T00:00:00+00:00"
+    },
+    {
+      "run_id": "manual__2026-12-13T00:00:00+00:00",
+      "state": "success",
+      "data_interval_start": "2026-12-12T00:00:00+00:00",
+      "data_interval_end": "2026-12-13T00:00:00+00:00"
+    }
+  ],
+  "migrations": [
+    {
+      "name": "001_warehouse.sql",
+      "applied": "2026-12-12T20:43:57.192309+00:00"
+    },
+    {
+      "name": "002_operations.sql",
+      "applied": "2026-12-12T20:43:57.192309+00:00"
+    },
+    {
+      "name": "003_freshness.sql",
+      "applied": "2026-12-12T21:07:32.966106+00:00"
+    }
+  ],
+  "january": [
+    {
+      "vehicle_days": 1680,
+      "active_days": 1266,
+      "trips": 1266,
+      "miles": 222978.63,
+      "cost": 87241.68,
+      "due": 123,
+      "on_time": 100,
+      "mpg": 12.609,
+      "downtime_hours": 0.469
+    }
+  ],
+  "incident": [
+    {
+      "window_id": "10",
+      "started": "2026-12-12T21:07:45.461463+00:00",
+      "received": 19,
+      "rejected": 5,
+      "written": 13,
+      "duplicates": 1,
+      "late": 1,
+      "seconds": 12.048693
+    }
+  ],
+  "recovery_attempts": [
+    {
+      "window_id": "2026-01-05/2026-01-19",
+      "started": "2026-12-12T20:45:48.961533+00:00",
+      "status": "SUCCESS",
+      "received": 3155,
+      "rejected": 0,
+      "written": 3099,
+      "seconds": 21.03331
+    },
+    {
+      "window_id": "2026-01-05/2026-01-19",
+      "started": "2026-12-12T20:46:47.145449+00:00",
+      "status": "FAILED",
+      "received": 3155,
+      "rejected": 0,
+      "written": null,
+      "seconds": 17.654829
+    },
+    {
+      "window_id": "2026-01-05/2026-01-19",
+      "started": "2026-12-12T20:47:10.794232+00:00",
+      "status": "SUCCESS",
+      "received": 3155,
+      "rejected": 0,
+      "written": 3099,
+      "seconds": 19.101564
+    }
+  ],
+  "quarantine": [
+    {
+      "records": 73,
+      "resolved": 1
+    }
+  ],
+  "source_times": [
+    {
+      "dataset": "diagnostics",
+      "newest_source": "2026-12-12T21:08:54.632136+00:00",
+      "age_minutes": 2.2,
+      "last_successful_check": "2026-12-12T21:09:14.386365+00:00",
+      "mean_publish_to_check_s": 36.05
+    },
+    {
+      "dataset": "groups",
+      "newest_source": "2026-12-12T00:00:00+00:00",
+      "age_minutes": 1271.1,
+      "last_successful_check": "2026-12-12T21:09:56.861593+00:00",
+      "mean_publish_to_check_s": null
+    },
+    {
+      "dataset": "maintenance",
+      "newest_source": "2026-12-12T00:00:00+00:00",
+      "age_minutes": 1271.1,
+      "last_successful_check": "2026-12-12T21:09:56.86145+00:00",
+      "mean_publish_to_check_s": null
+    },
+    {
+      "dataset": "telemetry",
+      "newest_source": "2026-12-12T21:08:29.130148+00:00",
+      "age_minutes": 2.6,
+      "last_successful_check": "2026-12-12T21:09:14.386215+00:00",
+      "mean_publish_to_check_s": 45.32
+    },
+    {
+      "dataset": "trips",
+      "newest_source": "2026-12-12T00:00:00+00:00",
+      "age_minutes": 1271.1,
+      "last_successful_check": "2026-12-12T21:09:56.861548+00:00",
+      "mean_publish_to_check_s": null
+    },
+    {
+      "dataset": "vehicles",
+      "newest_source": "2026-12-12T00:00:00+00:00",
+      "age_minutes": 1271.1,
+      "last_successful_check": "2026-12-12T21:09:56.861574+00:00",
+      "mean_publish_to_check_s": null
+    }
+  ],
+  "services": [
+    "airflow healthy",
+    "dashboard healthy",
+    "kafka healthy",
+    "minio healthy",
+    "postgres healthy",
+    "scheduler healthy"
+  ]
+}

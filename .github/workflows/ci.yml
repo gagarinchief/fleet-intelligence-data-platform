@@ -1,0 +1,38 @@
+name: Fast checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.11"
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: ruff format --check . && ruff check .
+      - run: python scripts/fleet.py test
+      - run: python -m pytest -q tests/performance && python scripts/docs_check.py
+      - run: python scripts/fleet.py init
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: unit-results
+          path: reports/*.xml
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16.9-bookworm
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+          POSTGRES_DB: fleet
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 4s --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply migrations and check history SQL
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -1 -h localhost -U postgres -d fleet -f sql/001_warehouse.sql -f sql/002_operations.sql -f sql/003_freshness.sql -f sql/scd.sql -f sql/analytics.sql

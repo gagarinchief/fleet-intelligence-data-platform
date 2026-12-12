@@ -1,0 +1,12 @@
+[theme]
+base="light"
+primaryColor="#00796f"
+backgroundColor="#f4f7fa"
+secondaryBackgroundColor="#ffffff"
+textColor="#172c40"
+font="sans serif"
+[client]
+toolbarMode="minimal"
+[server]
+headless=true
+fileWatcherType="none"

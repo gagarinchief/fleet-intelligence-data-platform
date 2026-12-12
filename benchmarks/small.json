@@ -1,0 +1,277 @@
+{
+  "metrics": [
+    {
+      "pipeline": "batch",
+      "started": "2026-12-12 20:51:41.046556+00:00",
+      "seconds": 18.544337,
+      "received": 5510,
+      "processed": 5510,
+      "written": 5498,
+      "rejected": 0,
+      "duplicates": 0,
+      "rows_per_second": 297.125747876562,
+      "quality_seconds": 4.457397840999988
+    },
+    {
+      "pipeline": "stream",
+      "started": "2026-12-12 20:51:28.214522+00:00",
+      "seconds": 9.595948,
+      "received": 505,
+      "processed": 480,
+      "written": 480,
+      "rejected": 20,
+      "duplicates": 5,
+      "rows_per_second": 52.62637938429846,
+      "quality_seconds": 1.5429429370000207
+    }
+  ],
+  "bucket_bytes": 1352814,
+  "profile": {
+    "vehicles": 1000,
+    "rate": 100,
+    "days": 3,
+    "events": 500
+  },
+  "started": "2026-12-12T20:51:15.895717+00:00",
+  "host": "Windows-10-10.0.19045-SP0",
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "docker": "28.0.4 / 24 CPUs / 50047991808 bytes",
+  "producer_to_window_exit_seconds": 22.890999999828637,
+  "resource_samples": [
+    [
+      "fleet-bench-small-kafka-1",
+      "3.77%",
+      "370.9MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "0.03%",
+      "32.49MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "2.08%",
+      "87.77MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-spark-run-8296e63f7f4a",
+      "2.54%",
+      "16.82MiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "22.80%",
+      "378.5MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "0.01%",
+      "32.48MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "0.04%",
+      "89.59MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-stream-run-aaf6fb895ce4",
+      "193.81%",
+      "502.5MiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "1.55%",
+      "383.9MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "0.02%",
+      "32.48MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "0.00%",
+      "89.36MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-stream-run-aaf6fb895ce4",
+      "140.00%",
+      "575.7MiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "4.09%",
+      "389.3MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "0.03%",
+      "34.27MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "0.20%",
+      "91.77MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-stream-run-aaf6fb895ce4",
+      "23.30%",
+      "580.4MiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "1.38%",
+      "389.3MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "0.02%",
+      "34.31MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "3.43%",
+      "93.79MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-stream-run-aaf6fb895ce4",
+      "341.73%",
+      "989.3MiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "1.58%",
+      "389.6MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "3.28%",
+      "34.55MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "1.85%",
+      "95.34MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-stream-run-aaf6fb895ce4",
+      "0.00%",
+      "0B / 0B"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "2.58%",
+      "392.1MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "2.50%",
+      "34.61MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "3.78%",
+      "95.51MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-spark-run-1a501c63a9b8",
+      "216.14%",
+      "489.2MiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "2.31%",
+      "392.3MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "2.40%",
+      "34.42MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "5.22%",
+      "100.7MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-spark-run-1a501c63a9b8",
+      "344.13%",
+      "690.4MiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "2.83%",
+      "392.2MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "0.01%",
+      "34.4MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "3.60%",
+      "109.8MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-spark-run-1a501c63a9b8",
+      "446.75%",
+      "1.418GiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "1.01%",
+      "394.4MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "0.02%",
+      "34.91MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "6.07%",
+      "136MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-spark-run-1a501c63a9b8",
+      "347.18%",
+      "1.467GiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "1.14%",
+      "394.5MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "0.03%",
+      "34.91MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "7.90%",
+      "171.1MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-spark-run-1a501c63a9b8",
+      "143.81%",
+      "1.6GiB / 6GiB"
+    ],
+    [
+      "fleet-bench-small-kafka-1",
+      "1.22%",
+      "394.7MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-postgres-1",
+      "0.02%",
+      "38.74MiB / 46.61GiB"
+    ],
+    [
+      "fleet-bench-small-minio-1",
+      "2.04%",
+      "189.3MiB / 46.61GiB"
+    ]
+  ]
+}
