@@ -13,9 +13,28 @@ jobs:
         with:
           python-version: "3.11.11"
       - run: python -m pip install -r requirements-dev.txt
+      - name: Reserve space for Spark and CDC images on the disposable runner
+        if: runner.environment == 'github-hosted'
+        run: |
+          df -h /
+          # The Android toolchain is unused on this single-job Linux VM.
+          if [ "$(df --output=avail -BG / | tail -1 | tr -dc '0-9')" -lt 22 ]; then
+            sudo rm -rf -- /usr/local/lib/android/sdk
+          fi
+          df -h /
       - run: python scripts/fleet.py up
+      - name: Release intermediate Go and Python build layers
+        if: runner.environment == 'github-hosted'
+        run: |
+          docker builder prune --all --force
+          docker system df
+          df -h /
       - run: python scripts/fleet.py sample
+      - name: Pause the demo while coverage runs its own broker and database
+        run: docker compose stop dashboard kafka postgres minio
       - run: python scripts/fleet.py coverage
+      - name: Resume the populated demo for recovery
+        run: docker compose up -d --no-deps --wait postgres kafka minio dashboard
       - run: python scripts/fleet.py recover
       - run: docker compose run --rm --no-deps airflow-init
       - run: python scripts/fleet.py dag 2026-01-12
