@@ -28,4 +28,14 @@ with DAG(
     verify = BashOperator(
         task_id="reconcile", bash_command="cd /app && python -m src.warehouse.verify " + WINDOW
     )
-    land >> publish >> verify
+    manifest = BashOperator(
+        task_id="validate_manifest",
+        bash_command="cd /app && python -m scripts.landing_check " + WINDOW,
+    )
+    mart = BashOperator(
+        task_id="dbt_build", bash_command="cd /app && python -m scripts.dbt_fleet " + WINDOW
+    )
+    snapshot = BashOperator(
+        task_id="export_parquet", bash_command="cd /app && python -m src.cloud.export"
+    )
+    land >> manifest >> publish >> verify >> mart >> snapshot

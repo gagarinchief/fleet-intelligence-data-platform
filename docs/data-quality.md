@@ -22,7 +22,7 @@ A run stores the rule, dataset, evaluated and failed counts, severity, threshold
 After `python scripts/fleet.py incident`, locate a speed failure using the local project database.
 
 ```bash
-docker compose exec -T postgres psql -U fleet -d fleet -c "select origin,payload from quarantine where reason='range' and dataset='telemetry' and resolved_at is null order by processed_at desc limit 1"
+docker compose exec -T postgres psql -U fleet -d fleet -c "select origin,payload from quarantine where reason like 'range%' and dataset='telemetry' and resolved_at is null order by processed_at desc limit 1"
 ```
 
 For the synthetic 999 mph example, substitute the returned origin for ORIGIN. The provided patch sets speed to zero. A real operator would first establish the correct value.

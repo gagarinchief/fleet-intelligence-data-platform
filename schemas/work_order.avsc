@@ -1,0 +1,35 @@
+{
+  "type": "record",
+  "namespace": "local.fleet",
+  "name": "WorkOrderChange",
+  "fields": [
+    {
+      "name": "order_id",
+      "type": "string"
+    },
+    {
+      "name": "vehicle_id",
+      "type": "string"
+    },
+    {
+      "name": "status",
+      "type": "string"
+    },
+    {
+      "name": "change_kind",
+      "type": "string"
+    },
+    {
+      "name": "lsn",
+      "type": "long"
+    },
+    {
+      "name": "source_partition",
+      "type": "int"
+    },
+    {
+      "name": "source_offset",
+      "type": "long"
+    }
+  ]
+}

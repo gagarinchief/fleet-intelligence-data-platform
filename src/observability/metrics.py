@@ -2,17 +2,19 @@ import json
 from contextlib import contextmanager
 from uuid import uuid4
 
+from src.observability.lineage import record
 from src.warehouse.db import connect
 
 
 @contextmanager
-def execution(pipeline: str, window: str):
+def execution(pipeline: str, window: str, replay=False):
     run = uuid4().hex
     with connect() as db:
         db.execute(
             "insert into pipeline_run(run_id,pipeline,window_id) values(%s,%s,%s)",
             (run, pipeline, window),
         )
+        record(db, run, pipeline, "START", replay)
     state = {"run": run, "pipeline": pipeline, "window": window}
     print(json.dumps(state))
     try:
@@ -24,6 +26,14 @@ def execution(pipeline: str, window: str):
         state.update(status="SUCCESS")
     finally:
         with connect() as db:
+            record(
+                db,
+                run,
+                pipeline,
+                "COMPLETE" if state["status"] == "SUCCESS" else "FAIL",
+                replay,
+                state.get("with_events", False),
+            )
             row = db.execute(
                 """update pipeline_run set ended=clock_timestamp(),status=%s,received=%s,
             processed=%s,rejected=%s,written=%s,duplicates=%s,late=%s,freshness_seconds=%s,quality_seconds=%s,error=%s
@@ -73,9 +83,11 @@ def owner(pipeline):
         key = {"batch": 87201, "stream": 87202}[pipeline]
         if not db.execute("select pg_try_advisory_lock(%s)", (key,)).fetchone()[0]:
             raise RuntimeError(f"Another {pipeline} driver is active")
-        db.execute(
+        interrupted = db.execute(
             """update pipeline_run set status='FAILED',error='Driver exited without final status'
-            where pipeline=%s and status='RUNNING'""",
+            where pipeline=%s and status='RUNNING' returning run_id""",
             (pipeline,),
         )
+        for (old_run,) in interrupted.fetchall():
+            record(db, old_run, pipeline, "FAIL")
         yield

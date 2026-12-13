@@ -175,6 +175,23 @@ def analytics():
 
 with fleet:
     analytics()
+    if query("select to_regclass('analytics.service_priorities') is not null as ready").iloc[0, 0]:
+        with st.expander("Service priorities and live work orders"):
+            st.caption(
+                "All groups · 30 days through the most recent dbt mart date. Work orders show the latest CDC state."
+            )
+            st.dataframe(
+                query("""select * from analytics.service_priorities
+                order by missed_jobs desc,downtime_hours desc limit 100"""),
+                use_container_width=True,
+                hide_index=True,
+            )
+            st.dataframe(
+                query("""select order_id,vehicle_id,status,observed_at from current_work_orders
+                where status='OPEN' order by observed_at desc limit 100"""),
+                use_container_width=True,
+                hide_index=True,
+            )
 
 runs = query("select * from operations order by started desc limit 250")
 with quality:
@@ -319,6 +336,15 @@ with ops:
             hide_index=True,
             use_container_width=True,
         )
+        with st.expander("OpenLineage · latest 50 events"):
+            st.dataframe(
+                query("""select recorded_at,body->'job'->>'name' as pipeline,event_type,run_id,
+               jsonb_path_query_array(body,'$.inputs[*].name')::text as inputs,
+               jsonb_path_query_array(body,'$.outputs[*].name')::text as outputs
+               from lineage_event order by recorded_at desc limit 50"""),
+                hide_index=True,
+                use_container_width=True,
+            )
         st.subheader("Five-minute event windows")
         st.dataframe(
             query("select * from event_window order by starts desc limit 100"),

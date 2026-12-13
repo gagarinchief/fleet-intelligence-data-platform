@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-expected = "architecture data-flow data-model data-quality reliability observability testing-strategy performance deployment demo-guide engineering-decisions troubleshooting career-portfolio".split()
+expected = "architecture data-flow data-model data-quality reliability observability testing-strategy performance deployment platform-extensions demo-guide engineering-decisions troubleshooting career-portfolio".split()
 for page in expected:
     assert Path("docs", page + ".md").is_file(), page
 for path in [

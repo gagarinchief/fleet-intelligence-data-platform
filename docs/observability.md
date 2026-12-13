@@ -27,3 +27,14 @@ The dataset_health view measures current age in minutes from the newest accepted
 Event age measures producer delay. A stalled producer can have no fresh rows from which to compute it. Check last successful wall time separately. An empty stream has no new recorded attempt. The container heartbeat checks the driver's loop. Confirm data movement with advancing offsets and successful windows.
 
 If processing stalls, compare topic end offsets with stream progress, inspect recent errors and look for a failed rule. A quality gate needs a source fix or a reviewed rule change. A SQL failure should trigger a bounded replay. Query `event_window` to distinguish raw ingestion from the second query's progress. The platform does not send external alerts.
+
+## Prometheus and Grafana
+
+Run `python scripts/fleet.py metrics` after startup. [Grafana](http://localhost:13000/d/fleet-health/fleet) loads ten panels from [checked-in configuration](../monitoring/dashboards/fleet.json). [Prometheus](http://localhost:19090/alerts) evaluates four alert rules. Inspect `up{job="fleet"}` first if charts are empty.
+
+- `fleet_kafka_lag` subtracts the next offset recorded for a successfully processed Silver partition from the broker end offset. Only observed partitions appear. Missing series can indicate a new or stalled partition. Use the broker offsets and Spark checkpoint together when diagnosing gaps.
+- `fleet_quality_ratio` measures passing rule evaluations in the latest observed run per dataset. Several failed rules can refer to the same rejected row.
+- `fleet_failed_runs_24h` includes intentionally injected failures. Match them to a window and run ID before treating them as incidents.
+- `fleet_work_orders_open` counts current orders with OPEN status. Run the [CDC example](platform-extensions.md) to create a traceable order.
+
+Use `python scripts/fleet.py lineage` to read the OpenLineage event journal. Match the event UUID to the run ID in `pipeline_run`. A FAIL event can follow a partial lake write. Inspect the affected window before replay.

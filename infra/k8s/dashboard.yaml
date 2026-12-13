@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fleet-dashboard
+spec:
+  replicas: 2
+  selector:
+    matchLabels: {app: fleet-dashboard}
+  template:
+    metadata:
+      labels: {app: fleet-dashboard}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: dashboard
+          image: fleet-dashboard:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports: [{name: http, containerPort: 8501}]
+          envFrom:
+            - secretRef: {name: fleet-reader}
+          env:
+            - {name: HOME, value: /tmp}
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {cpu: "1", memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          readinessProbe:
+            httpGet: {path: /_stcore/health, port: http}
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: /_stcore/health, port: http}
+            initialDelaySeconds: 20
+            periodSeconds: 15
+          volumeMounts: [{name: scratch, mountPath: /tmp}]
+      volumes:
+        - name: scratch
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fleet-dashboard
+spec:
+  type: ClusterIP
+  selector: {app: fleet-dashboard}
+  sessionAffinity: ClientIP
+  ports:
+    - {port: 8501, targetPort: http, name: http}

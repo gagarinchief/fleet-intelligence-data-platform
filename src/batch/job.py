@@ -11,13 +11,14 @@ from src.observability.metrics import execution, owner, persist
 
 
 def run(start, end, replay=False, inject=False):
-    with owner("batch"), execution("batch", f"{start}/{end}") as state:
+    with owner("batch"), execution("batch", f"{start}/{end}", replay) as state:
         spark = session("fleet-batch")
         try:
             raw = ingest(spark, start, end, replay)
             checked, results = audit(raw, NAMES, state, list(days(start, end)))
             try:
                 published = materialize(valid(checked), start, end, inject)
+                state["with_events"] = "fact_diagnostic_event" in published
                 n = sum(published[k] for k in ("fact_trip", "fact_maintenance", "vehicle_snapshot"))
                 group_count = state["reference_rows"]
                 expected = state["processed"] - group_count

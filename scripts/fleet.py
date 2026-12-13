@@ -22,6 +22,12 @@ def init():
             )
             + "\n"
         )
+    # Upgrade existing checkouts without rotating credentials for existing volumes.
+    keys = {line.partition("=")[0] for line in Path(".env").read_text().splitlines()}
+    with Path(".env").open("a") as out:
+        for key in ("GRAFANA_PASSWORD", "CDC_PASSWORD"):
+            if key not in keys:
+                out.write(f"\n{key}={secrets.token_hex(18)}\n")
     for line in Path(".env").read_text().splitlines():
         if line and not line.startswith("#") and "=" in line:
             key, value = line.split("=", 1)
@@ -50,6 +56,7 @@ def sample():
         )
     job("src.generators.landing", *SAMPLE, "--sample")
     job("src.batch.job", *SAMPLE)
+    job("scripts.dbt_fleet", *SAMPLE)
 
 
 def quiet():
@@ -63,6 +70,40 @@ def drain():
 def air():
     dc("run", "--rm", "--no-deps", "airflow-init")
     dc("up", "-d", "--no-deps", "--wait", "scheduler", "airflow")
+
+
+def test_dag(dag, logical_date):
+    # Airflow 2.10 can return zero after a failed task. Require its final run state.
+    command = [
+        "docker",
+        "compose",
+        "run",
+        "--rm",
+        "--no-deps",
+        "scheduler",
+        "airflow",
+        "dags",
+        "test",
+        dag,
+        logical_date,
+    ]
+    success = False
+    with subprocess.Popen(
+        command,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    ) as process:
+        for line in process.stdout:
+            print(line, end="", flush=True)
+            if f"DagRun Finished: dag_id={dag}," in line:
+                success = "state=success," in line
+        if process.wait():
+            raise subprocess.CalledProcessError(process.returncode, command)
+    if not success:
+        raise RuntimeError(f"No successful Airflow run recorded for {dag} on {logical_date}")
 
 
 def run(action, *args):
@@ -95,22 +136,56 @@ def run(action, *args):
             drain()
             job("src.generators.landing", *current)
             job("src.batch.job", *current)
+            job("scripts.dbt_fleet", *current)
         case "repair":
             quiet()
             job("src.data_quality.repair", *args)
             drain()
-        case "airflow":
-            air()
-        case "dag":
+        case "coverage":
+            subprocess.run([sys.executable, "-m", "scripts.coverage_host"], check=True)
+        case "dbt":
+            job("scripts.dbt_fleet", *args)
+        case "metrics":
+            dc("up", "-d", "--wait", "--no-deps", "exporter", "prometheus", "grafana")
+        case "cdc":
+            dc("up", "-d", "--no-deps", "--wait", "orders", "registry", "connect")
+            dc("up", "-d", "--no-deps", "cdc")
+        case "cdc-demo":
+            run("cdc")
+            dc("exec", "-T", "cdc", "python", "-m", "src.cdc.orders", "demo")
+        case "lineage":
+            job("src.observability.lineage")
+        case "export":
+            job("src.cloud.export")
+        case "aws" if args == ("--publish",):
+            required = [
+                "AWS_ACCESS_KEY_ID",
+                "AWS_SECRET_ACCESS_KEY",
+                "AWS_DEFAULT_REGION",
+                "FLEET_AWS_BUCKET",
+            ]
+            if missing := [key for key in required if not os.getenv(key)]:
+                raise SystemExit("Missing AWS variables: " + ", ".join(missing))
             dc(
                 "run",
                 "--rm",
                 "--no-deps",
-                "scheduler",
-                "airflow",
-                "dags",
-                "test",
-                "fleet_daily",
+                *[v for key in [*required, "AWS_SESSION_TOKEN"] for v in ("-e", key)],
+                "spark",
+                "python",
+                "-m",
+                "src.cloud.export",
+                "--aws",
+            )
+        case "airflow":
+            air()
+        case "dag" | "backfill" | "audit":
+            test_dag(
+                {
+                    "dag": "fleet_daily",
+                    "backfill": "fleet_backfill",
+                    "audit": "fleet_quality_audit",
+                }[action],
                 *(args or [str(today)]),
             )
         case "test":
@@ -142,12 +217,16 @@ def run(action, *args):
                 [sys.executable, "-m", "pytest", "-s", "tests/e2e", "--junitxml=reports/e2e.xml"],
                 check=True,
             )
+            job("scripts.dbt_fleet")
         case "inspect":
             job("scripts.inspect_fleet")
         case "interview":
             run("demo")
             run("inspect")
             run("test")
+            run("cdc-demo")
+            run("metrics")
+            run("export")
             air()
             run("dag")
             run("recover")
@@ -164,7 +243,7 @@ def run(action, *args):
             dc("--profile", "*", "down", "-v")
         case _:
             raise SystemExit(
-                "Use init | up | sample | demo | generate START END | batch START END [--replay] | stream | pause | incident | repair ORIGIN FILE | airflow | dag [DATE] | test | integration | recover | interview | benchmark PROFILE | inspect | dashboard | stop | reset --delete-volumes"
+                "Use init | up | dbt | metrics | cdc | cdc-demo | lineage | export | aws --publish | coverage | backfill | audit | sample | demo | generate START END | batch START END [--replay] | stream | pause | incident | repair ORIGIN FILE | airflow | dag [DATE] | test | integration | recover | interview | benchmark PROFILE | inspect | dashboard | stop | reset --delete-volumes"
             )
 
 

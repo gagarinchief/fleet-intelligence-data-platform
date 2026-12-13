@@ -1,10 +1,10 @@
 # Fleet Intelligence delivery report
 
-Local verification on December 12, 2026. Independent project, exclusively synthetic inputs. Repository name `fleet-intelligence-data-platform`. No automated commit, push or cloud deployment.
+Local verification on December 12, 2026. Independent project, exclusively synthetic inputs. Repository name `fleet-intelligence-data-platform`. The default deployment is local. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) records repository checks.
 
 ## 1. Architecture
 
-Python publishes telemetry and diagnostics to Kafka. Spark archives raw messages and merges validated events into Delta Lake on MinIO. A separate query maintains five-minute PostgreSQL windows. Airflow schedules daily input generation, PySpark transformations, type 2 dimension processing and reconciliation. Streamlit reads only the resulting SQL data. See [system boundaries](docs/architecture.md).
+Python publishes telemetry and diagnostics to Kafka. Spark archives raw messages and merges validated events into Delta Lake on MinIO. A separate query maintains five-minute PostgreSQL windows. Airflow schedules daily input generation, PySpark transformations, type 2 dimension processing and reconciliation. Streamlit reads only the resulting SQL data. dbt builds group-day metrics and service priorities. Debezium, Kafka and registered Avro carry operational changes. Prometheus, Grafana and OpenLineage provide monitoring and traceability. See [system boundaries](docs/architecture.md) and the [extensions guide](docs/platform-extensions.md).
 
 ## 2. Technology versions
 
@@ -19,6 +19,8 @@ Python 3.11.11, Java 17.0.15, Kafka 3.9.1, PySpark 3.5.5, Scala 2.12 artifacts, 
 | `config`, `schemas`, `src/data_quality` | Typed contracts, thresholds, quarantine and correction |
 | `sql`, `src/warehouse`, `src/observability` | Migrations, historical joins, COPY, reconciliation and measured runs |
 | `airflow/dags`, `docker`, `compose.yaml` | Bounded workflow, runtime builds and service topology |
+| `analytics`, `src/cdc`, `src/cloud` | dbt models, snapshot and tests, work orders and aggregate export |
+| `monitoring`, `infra/aws`, `infra/k8s` | Grafana, Prometheus, Terraform resources and Kubernetes manifests |
 | `dashboard`, `sample`, `docs/assets` | Warehouse UI, prepared inputs and actual browser captures |
 | `scripts`, `tests`, `benchmarks`, `.github/workflows` | Launchers, validation, experiment records and automation |
 
@@ -34,15 +36,19 @@ Start Docker, change to the repository directory and run `python scripts/fleet.p
 
 | Scope | Observed result |
 |---|---|
-| Fast checks | 24 passed, 30% host-only statement coverage of src and dashboard.kpi |
-| Docker integration | 8 passed, including keyed Kafka round-trip, actual Delta/MinIO and PostgreSQL history |
+| Fast checks | 48 passed, 36% host-only statement coverage of src and dashboard.kpi |
+| Docker integration | 9 passed, including keyed Kafka round-trip, actual Delta/MinIO and PostgreSQL history |
+| Docker coverage | 857 of 927 statements covered in src and dashboard.kpi, 92.45%, including instrumented jobs. The minimum is 85%. |
+| Analytics | 11 dbt data tests passed. The isolated sample exported and reconciled 56 rows and 1,266 trips in MinIO. |
+| CDC | Verified insert, update, delete and remaining active order through Debezium, Avro and SQL. |
+| Monitoring and infrastructure | Prometheus target up, ten Grafana panels, four valid alert rules, two mock Terraform tests and three valid Kubernetes resources. |
 | Recovery | 2 passed on the original project and 2 on a fresh-volume rerun, with a nested lake test each time |
-| Airflow | Three DAG tests and one actual scheduled DAG run succeeded. Health checks passed for webserver and scheduler. |
+| Airflow | Daily, backfill and quality audit DAG tests passed. The initial daily version also ran on schedule. Health checks passed for webserver and scheduler. |
 | Dashboard | Three tabs rendered, Atlantic filter reduced vehicle count, three browser screenshots captured |
 | Benchmarks | Arithmetic checks passed against each of the three JSON reports |
 | Local infrastructure | Clean Compose project brought up PostgreSQL, Kafka, MinIO and Streamlit. Continuous ingestion ran alongside scheduled processing. |
 
-The [verification snapshot](docs/assets/verification.json) contains sanitized JUnit results, unit coverage counts, actual Airflow runs, database observations and the sample KPI inputs.
+The [extended checks](docs/assets/extensions.json) summarize the current test scope. The original [verification snapshot](docs/assets/verification.json) contains sanitized JUnit results, unit coverage counts, actual Airflow runs, database observations and the sample KPI inputs.
 
 The initial rollback test retained 1,266 sample trips and the replay returned the same count. The live producer flushed 803 messages on shutdown. One corrected event was verified in Silver and resolved in quarantine. The [implementation log](IMPLEMENTATION_STATUS.md) records issues found and fixed.
 
@@ -58,7 +64,7 @@ Each row describes one local finite workload measured before the final source-ag
 
 ## 8. Presentation
 
-Use [the demo guide](docs/demo-guide.md) for a 2–3 minute recruiter presentation or 10–15 minute engineering walkthrough. Install `requirements.txt` before `python scripts/fleet.py interview`. An already prepared stack can be inspected with `python scripts/fleet.py inspect`. Run `python scripts/fleet.py stop` to stop services without removing persistent data.
+Use [the demo guide](docs/demo-guide.md) for a 2–3 minute recruiter presentation or 10–15 minute engineering walkthrough. Install `requirements-dev.txt` before `python scripts/fleet.py interview`. An already prepared stack can be inspected with `python scripts/fleet.py inspect`. Run `python scripts/fleet.py stop` to stop services without removing persistent data.
 
 ## 9. Known limitations
 
@@ -66,7 +72,7 @@ One broker and one local driver per job, synthetic reference domain, history-wid
 
 ## 10. Unverified scope
 
-Remote GitHub Actions execution, AWS deployment, multi-node failover, sustained load capacity, other host operating systems and crashes at every possible commit boundary were not verified. The automated lab interrupts a stream between epochs. The recorded measurements do not support a production SLA.
+Live AWS and Kubernetes deployments, multi-node failover, sustained load capacity, other host operating systems and crashes at every possible commit boundary were not verified. The automated lab interrupts a stream between epochs. The recorded measurements do not support a production SLA.
 
 ## 11. Recommended resume bullets
 
@@ -79,4 +85,4 @@ Remote GitHub Actions execution, AWS deployment, multi-node failover, sustained 
 
 ## 12. Suggested commit message
 
-`feat: build and verify local fleet lakehouse with Kafka, Spark, Airflow and PostgreSQL`
+`feat: extend fleet analytics with dbt, CDC, observability and deployment tooling`

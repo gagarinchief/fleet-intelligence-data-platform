@@ -1,5 +1,5 @@
 # Implementation log
-The workspace started empty on Windows 10 with Docker Desktop, WSL2, Java 17 and Python 3.11/3.12. All services are local. No commits or pushes.
+The workspace started empty on Windows 10 with Docker Desktop, WSL2, Java 17 and Python 3.11/3.12. The following numbered stages describe the original build. See the latest [extension checks](docs/assets/extensions.json) for the updated baseline.
 
 ## Plan and gates
 1. Bootstrap pinned containers, topic creation, MinIO and databases. Check service readiness.
@@ -45,5 +45,15 @@ Fast suite 24 passed with 30% statement coverage (host process only). Five initi
 - Current limitations include single-machine storage, single-broker retention, no cross-sink transaction, bounded local resource and code coverage evidence, and no verification of AWS, remote CI or cross-host availability. GitHub workflows have been written for the owner to run. No external publication was attempted.
 - Local benchmark and clean-check services were stopped. Their volumes were retained. The demo data and main dashboard remain available. No repository commits were created.
 
-## Final regression
+## Initial regression
 Added migration 003 for dataset age and Kafka publication-to-validation latency. Confirmed all six source times and two distinct Kafka delay observations after running the incident and current-day batch. A historical DAG test for 2026-01-12 succeeded and did not move the newest accepted dates backward. The original measurements predate these extra observations. Rechecked warehouse fuel economy, service compliance, cost, downtime and utilization against separately generated sample totals. All 24 unit and eight integration tests passed. The final recovery rerun passed both scenarios in 145.43 seconds, including a separate passing Delta test. Ruff, migration smoke SQL, documentation and Compose checks passed. See the [verification snapshot](docs/assets/verification.json).
+
+## Platform extensions
+
+- Measured the [Spark comparison](benchmarks/spark-comparison.json) on matched inputs. Moved vehicle-day logic to one aggregation and distributed bounded writes by day.
+- Added migration 004, OpenLineage events, Kafka progress, Debezium capture and a registered Avro contract. Verified insert, update and delete images plus a surviving open order. Checked database history again after restarting Docker.
+- Built three dbt models and one snapshot. All 11 data tests passed. Ran the expanded daily workflow, manual Bronze replay and six-hourly audit. Checked catalog publication, source freshness and Parquet readback.
+- Started the Prometheus exporter and Grafana. Verified target health, ten panels, four alert rules and the [live capture](docs/assets/grafana.png). The dashboard AppTest and both recovery scenarios passed.
+- Measured 36% host-only and 92% combined statement coverage. The combined run uses an isolated Docker project with controlled failures. Added an 85% threshold and a separate check for failed DAG states with successful CLI exit codes.
+- Validated Terraform with two mock AWS tests and rendered three Kubernetes resources using Kustomize and strict schema checks. Exercised both non-root images with read-only filesystems. No cloud resources or cluster workloads were provisioned.
+- [Push checks](.github/workflows/ci.yml) cover Python, SQL, dbt and infrastructure. The [manual workflow](.github/workflows/platform.yml) builds the full stack. [Execution history](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) tracks runs by revision.

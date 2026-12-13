@@ -155,6 +155,94 @@ services:
       test: ["CMD","curl","-fsS","http://localhost:8974/health"]
       interval: 30s
       retries: 8
+  orders:
+    profiles: [cdc]
+    image: postgres:16.9-bookworm
+    command: ["postgres","-c","wal_level=logical","-c","max_slot_wal_keep_size=512MB"]
+    environment:
+      POSTGRES_USER: orders
+      POSTGRES_DB: orders
+      POSTGRES_PASSWORD: ${CDC_PASSWORD:-}
+    volumes: [ordersdata:/var/lib/postgresql/data,"./docker/orders.sql:/docker-entrypoint-initdb.d/orders.sql:ro"]
+    healthcheck:
+      test: ["CMD", "pg_isready","-U","orders","-h","127.0.0.1"]
+      interval: 5s
+      retries: 20
+  registry:
+    profiles: [cdc]
+    image: confluentinc/cp-schema-registry:7.9.1
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: registry
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: PLAINTEXT://kafka:9092
+      SCHEMA_REGISTRY_KAFKASTORE_TOPIC_REPLICATION_FACTOR: 1
+    depends_on: {kafka: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD","curl","-fsS","http://localhost:8081/subjects"]
+      interval: 6s
+      retries: 30
+  connect:
+    profiles: [cdc]
+    image: quay.io/debezium/connect:3.1.2.Final
+    depends_on: {kafka: {condition: service_healthy},orders: {condition: service_healthy}}
+    environment:
+      BOOTSTRAP_SERVERS: kafka:9092
+      GROUP_ID: fleet-connector
+      CONFIG_STORAGE_TOPIC: fleet_connect_configs
+      OFFSET_STORAGE_TOPIC: fleet_connect_offsets
+      STATUS_STORAGE_TOPIC: fleet_connect_status
+      CONFIG_STORAGE_REPLICATION_FACTOR: 1
+      OFFSET_STORAGE_REPLICATION_FACTOR: 1
+      STATUS_STORAGE_REPLICATION_FACTOR: 1
+      CONNECT_CONFIG_PROVIDERS: env
+      CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+      ORDERS_PASSWORD: ${CDC_PASSWORD:-}
+    healthcheck:
+      test: ["CMD","curl","-fsS","http://localhost:8083/connectors"]
+      interval: 8s
+      retries: 30
+  cdc:
+    <<: *job
+    profiles: [cdc]
+    command: ["python","-m","src.cdc.orders","follow"]
+    environment:
+      <<: *env
+      CDC_PASSWORD: ${CDC_PASSWORD:-}
+    depends_on: {connect: {condition: service_healthy}, registry: {condition: service_healthy}, init: {condition: service_completed_successfully}}
+    restart: on-failure:5
+  exporter:
+    <<: *job
+    profiles: [metrics]
+    command: ["python","-m","src.observability.exporter"]
+    healthcheck:
+      test: ["CMD","curl","-fsS","http://localhost:9010/metrics"]
+      interval: 10s
+      retries: 10
+  prometheus:
+    image: prom/prometheus:v3.4.1
+    profiles: [metrics]
+    ports: ["127.0.0.1:${PROM_PORT:-19090}:9090"]
+    volumes: ["./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro","./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro","promdata:/prometheus"]
+    depends_on: {exporter: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      retries: 20
+  grafana:
+    image: grafana/grafana:11.6.1
+    profiles: [metrics]
+    ports: ["127.0.0.1:${GRAFANA_PORT:-13000}:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/fleet/fleet.json
+    volumes: ["./monitoring/provisioning:/etc/grafana/provisioning:ro","./monitoring/dashboards:/var/lib/fleet:ro","grafanadata:/var/lib/grafana"]
+    depends_on: {prometheus: {condition: service_healthy}}
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:3000/api/health"]
+      interval: 6s
+      retries: 20
   airflow:
     <<: *air
     command: ["airflow","webserver"]
@@ -172,3 +260,6 @@ volumes:
   state:
   broker:
   airflowlogs:
+  ordersdata:
+  promdata:
+  grafanadata:

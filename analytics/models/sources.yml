@@ -1,0 +1,32 @@
+version: 2
+sources:
+  - name: warehouse
+    schema: public
+    tables:
+      - name: fleet_daily
+      - name: dim_vehicle
+      - name: fact_trip
+      - name: fact_data_quality
+      - name: pipeline_run
+        loaded_at_field: ended
+        freshness:
+          warn_after: {count: 26, period: hour}
+          error_after: {count: 48, period: hour}
+models:
+  - name: fleet_group_day
+    description: Published fleet KPIs at the operating day and historical group grain.
+    columns:
+      - name: group_day_key
+        data_tests: [unique, not_null]
+      - name: vehicles
+        data_tests: [not_null]
+      - name: day
+        data_tests: [not_null]
+  - name: quality_by_run
+    columns:
+      - name: run_id
+        data_tests: [unique, not_null]
+  - name: service_priorities
+    columns:
+      - name: vehicle_id
+        data_tests: [not_null, unique]

@@ -3,33 +3,28 @@ from pyspark.sql import functions as F
 
 def vehicle_day(clean):
     """One row per fleet vehicle and operating day, including vehicles without trips."""
-    keys = ["day", "vehicle_id"]
-    vehicles = clean.filter("dataset='vehicles'").select(*keys, "fleet_group", "service_status")
-    trips = (
-        clean.filter("dataset='trips'")
-        .groupBy(*keys)
-        .agg(
-            F.sum("distance").alias("miles"),
-            F.sum("fuel_consumed").alias("gallons"),
-            F.sum("operating_duration").alias("minutes"),
-            F.count("*").alias("trips"),
-        )
-    )
-    service = (
-        clean.filter("dataset='maintenance'")
-        .groupBy(*keys)
-        .agg(
-            F.sum("maintenance_cost").alias("cost"),
-            F.sum("downtime_hours").alias("downtime"),
-            F.sum(F.expr("int(maintenance_type='Preventive')")).alias("due"),
-            F.sum(
-                F.expr("int(maintenance_type='Preventive' AND completion_date<=scheduled_date)")
-            ).alias("on_time"),
-        )
-    )
+    # All three sources share a typed projection. Aggregate once instead of
+    # shuffling two fact frames and joining them back onto the entire fleet.
     return (
-        vehicles.join(trips, keys, "left")
-        .join(service, keys, "left")
+        clean.where("dataset in ('vehicles','maintenance','trips')")
+        .groupBy("day", "vehicle_id")
+        .agg(
+            *[
+                F.expr(expr).alias(name)
+                for name, expr in {
+                    "fleet_group": "max(fleet_group) filter(where dataset='vehicles')",
+                    "service_status": "max(service_status) filter(where dataset='vehicles')",
+                    "miles": "sum(distance) filter(where dataset='trips')",
+                    "gallons": "sum(fuel_consumed) filter(where dataset='trips')",
+                    "minutes": "sum(operating_duration) filter(where dataset='trips')",
+                    "trips": "count_if(dataset='trips')",
+                    "cost": "sum(maintenance_cost) filter(where dataset='maintenance')",
+                    "downtime": "sum(downtime_hours) filter(where dataset='maintenance')",
+                    "due": "count_if(dataset='maintenance' and maintenance_type='Preventive')",
+                    "on_time": "count_if(dataset='maintenance' and maintenance_type='Preventive' and completion_date<=scheduled_date)",
+                }.items()
+            ]
+        )
         .fillna(0)
         .withColumn("mpg", F.expr("miles/nullif(gallons,0)"))
     )

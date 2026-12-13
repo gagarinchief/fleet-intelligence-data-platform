@@ -26,14 +26,19 @@ flowchart LR
   V --> Q[Operational tables and quarantine]
   Q --> DB
   DB --> UI[Streamlit and Plotly]
+  DB --> MART[dbt models] --> UI
+  MART --> X[Parquet snapshot]
+  O[Orders WAL] --> C[Debezium and Kafka]
+  C --> AV[Schema Registry and Avro] --> DB
+  DB --> EXP[Metrics exporter] --> PROM[Prometheus] --> GF[Grafana]
 ```
 
-Every Delta path lives inside the MinIO fleet bucket. The dashboard reads committed SQL tables. It never imports sample files or generates business results. Kafka carries two streams. Nightly master, reference, service and trip records use a different ingestion path because they represent complete daily snapshots. The reference domain for live validation comes from the same fleet size and ID algorithm as vehicle generation.
+Every Delta path lives inside the MinIO fleet bucket. The dashboard reads committed SQL tables. It never imports sample files or generates business results. Kafka carries two Spark input streams and optional work order changes. The [operator guide](platform-extensions.md) describes the additional paths. Nightly master, reference, service and trip records use a different ingestion path because they represent complete daily snapshots. The reference domain for live validation comes from the same fleet size and ID algorithm as vehicle generation.
 
 | Owner | Boundary | Failure consequence |
 |---|---|---|
 | Producer | Generates keyed events and observes delivery callbacks | Unsent messages are reported. Generated events have no upstream durable outbox. |
-| Kafka | Three partitions per topic, one broker, one replica, 48-hour retention target | A lost Kafka disk can remove unreplayed input. |
+| Kafka | Three partitions per telemetry or diagnostic topic, one per work order topic, one broker, one replica, 48-hour retention target | A lost Kafka disk can remove unreplayed input. |
 | Streaming driver | Owns event tables and two independent checkpoint trees | A restart resumes available offsets and aggregation state. |
 | Airflow LocalExecutor | Schedules bounded windows and retries task failures | A failed DAG leaves event ingestion independent. |
 | Batch driver | Owns daily Delta writes, dimensions and transactional fact replacement | Successful SQL transaction is the serving boundary. |

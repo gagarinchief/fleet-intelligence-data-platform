@@ -5,7 +5,7 @@ Use Docker Desktop with Linux containers and the WSL2 backend on Windows, or Doc
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python scripts/fleet.py init
 python scripts/fleet.py up
 python scripts/fleet.py sample
@@ -20,11 +20,12 @@ The launcher writes a private, ignored .env with randomly generated passwords wh
 - `up` builds pinned images, waits for storage and Kafka, creates bucket/topics, applies ordered SQL files once and starts the dashboard. The source is mounted read-only. Restart the dashboard after code edits.
 - `stream` starts continuous ingestion and a producer. `pause` stops both without removing state. A running producer keeps creating data, so stop it after the demo.
 - `airflow` migrates the metadata database and runs scheduler and webserver. Unpause the DAG in the UI or with `docker compose exec -T scheduler airflow dags unpause fleet_daily`. The DAG runs daily on the closed interval. For immediate testing use the launcher’s dag command.
+- `metrics` starts the exporter, Prometheus and Grafana. `cdc-demo` starts and tests work order replication. [Additional modes](platform-extensions.md) cover the analysis and infrastructure tools.
 - `stop` stops this project's containers and retains data. Run `up` again before adding optional services.
 
 ### Destructive reset
 
-`python scripts/fleet.py reset --delete-volumes` removes this Compose project's database, MinIO, Kafka, checkpoints and Airflow logs. Only use it when the whole demo can be discarded. Benchmark projects are isolated. A single database reset without the matching lake and broker state is unsafe.
+`python scripts/fleet.py reset --delete-volumes` removes this Compose project's database, MinIO, Kafka, checkpoints, Airflow logs, CDC source, Prometheus samples and Grafana state. Only use it when the whole demo can be discarded. Benchmark projects are isolated. A single database reset without the matching lake and broker state is unsafe.
 
 ## Version and compatibility record
 
@@ -42,6 +43,10 @@ The launcher writes a private, ignored .env with randomly generated passwords wh
 
 The [Delta release matrix](https://docs.delta.io/releases/) documents the Spark 3.5 / Delta 3.3 pairing. [Spark's Kafka connector](https://spark.apache.org/docs/3.5.5/structured-streaming-kafka-integration.html) requires a matching artifact. The build checks the bundled Hadoop version, verifies Maven checksums and runs pip check. Actual consumption, checkpoint restart, S3A Delta reads and writes and Airflow tasks exercised this combination. Direct packages and runtime artifacts are pinned. Transitive Python dependencies and base-image tags are not a complete reproducible supply-chain lock. A source build of MinIO identifies itself as DEVELOPMENT.GOGET. Consult its upstream AGPL terms before redistribution. This repository distributes the build recipe.
 
-## Optional path to Amazon S3
+## Optional AWS integration
 
-This is a design path only. No AWS resources were created. Make the bucket and prefix configurable, replace the endpoint-specific Python initialization and landing client with a regional S3 client, remove local path-style and disabled TLS settings and use a temporary role credential provider. Grant only the bucket operations required by the job. Keep checkpoint locations durable. Test read-after-write, list, rename assumptions, IAM failure and concurrent commits before migration. Copy a snapshot including Delta logs and data files while writers are quiescent. Reconcile version, key counts, aggregates and replay behavior in an isolated prefix before switching consumers. Retain the single-writer rule unless a tested multi-writer coordination strategy is installed.
+The [aggregate export and Terraform guide](platform-extensions.md) covers the implemented S3 and Athena path. The default uses MinIO. No AWS resources were created during local verification.
+
+### Future migration of the complete Delta lake
+
+Migrating the underlying Delta tables would require further changes. Make the bucket and prefix configurable, replace the endpoint-specific Python initialization and landing client with a regional S3 client, remove local path-style and disabled TLS settings and use a temporary role credential provider. Grant only the bucket operations required by the job. Keep checkpoint locations durable. Test read-after-write, list, rename assumptions, IAM failure and concurrent commits before migration. Copy a snapshot including Delta logs and data files while writers are quiescent. Reconcile version, key counts, aggregates and replay behavior in an isolated prefix before switching consumers. Retain the single-writer rule unless a tested multi-writer coordination strategy is installed.

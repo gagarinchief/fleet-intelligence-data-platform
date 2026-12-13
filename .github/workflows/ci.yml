@@ -11,7 +11,7 @@ jobs:
         with:
           python-version: "3.11.11"
           cache: pip
-      - run: python -m pip install -r requirements.txt
+      - run: python -m pip install -r requirements-dev.txt
       - run: ruff format --check . && ruff check .
       - run: python scripts/fleet.py test
       - run: python -m pytest -q tests/performance && python scripts/docs_check.py
@@ -35,4 +35,35 @@ jobs:
       - uses: actions/checkout@v4
       - name: Apply migrations and check history SQL
         run: |
-          psql -X -v ON_ERROR_STOP=1 -1 -h localhost -U postgres -d fleet -f sql/001_warehouse.sql -f sql/002_operations.sql -f sql/003_freshness.sql -f sql/scd.sql -f sql/analytics.sql
+          psql -X -v ON_ERROR_STOP=1 -1 -h localhost -U postgres -d fleet -f sql/001_warehouse.sql -f sql/002_operations.sql -f sql/003_freshness.sql -f sql/004_platform.sql -f sql/scd.sql -f sql/analytics.sql
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11.11"
+      - name: Build dbt models against migrated PostgreSQL
+        env:
+          PGHOST: localhost
+          PGDATABASE: fleet
+          PGUSER: postgres
+          PGPASSWORD: ""
+          DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+        working-directory: analytics
+        run: |
+          python -m pip install dbt-core==1.9.8 dbt-postgres==1.9.0
+          dbt build --profiles-dir .
+  infrastructure:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Terraform with a mock AWS provider
+        run: |
+          docker run --rm -v "$PWD/infra/aws:/tf:ro" -w /tf --entrypoint sh hashicorp/terraform:1.12.2 -ec '
+            export TF_DATA_DIR=/tmp/terraform
+            terraform fmt -check
+            terraform init -backend=false -lockfile=readonly
+            terraform validate
+            terraform test'
+      - name: Check Prometheus configuration and rules
+        run: |
+          docker run --rm --entrypoint /bin/promtool -v "$PWD/monitoring:/etc/prometheus:ro" prom/prometheus:v3.4.1 check config /etc/prometheus/prometheus.yml
+      - name: Render and validate Kubernetes manifests
+        run: python3 scripts/validate_k8s.py

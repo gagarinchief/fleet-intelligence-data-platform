@@ -1,0 +1,29 @@
+{
+  "window": [
+    "2026-01-05",
+    "2026-01-12"
+  ],
+  "size": 10000,
+  "seed": 41,
+  "cores": 3,
+  "baseline": {
+    "revision": "e4bd6d5",
+    "run_id": "cc6994a76aaa49b2a6a035941ae2532d",
+    "seconds": 33.173723
+  },
+  "optimized": {
+    "run_id": "286090a2bc1e41b5a942b4c16e3158bd",
+    "seconds": 27.081397
+  },
+  "matched": {
+    "received": 128935,
+    "vehicle_days": 70000,
+    "trips": 52544,
+    "on_time": 4115,
+    "due": 5090,
+    "cost": 3816287.82,
+    "miles": 9268536.89,
+    "gallons": 737685.85
+  },
+  "scope": "Single runs, separate empty stacks, before adding OpenLineage journaling. No sustained speedup claim."
+}

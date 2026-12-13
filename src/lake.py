@@ -17,6 +17,8 @@ def session(name: str) -> SparkSession:
         "spark.sql.catalog.spark_catalog": "org.apache.spark.sql.delta.catalog.DeltaCatalog",
         "spark.sql.session.timeZone": "UTC",
         "spark.sql.shuffle.partitions": str(cores),
+        "spark.sql.adaptive.enabled": "true",
+        "spark.sql.adaptive.coalescePartitions.enabled": "true",
         "spark.databricks.delta.snapshotPartitions": "2",
         "spark.hadoop.fs.s3a.endpoint": "http://minio:9000",
         "spark.hadoop.fs.s3a.path.style.access": "true",
@@ -48,7 +50,7 @@ def exists(spark, name):
 def replace(df: DataFrame, name: str, start, end):
     condition = f"day >= '{start}' AND day < '{end}'"
     (
-        df.coalesce(1)
+        df.repartition(min((end - start).days, int(os.getenv("SPARK_CORES", "3"))), "day")
         .write.format("delta")
         .partitionBy("day")
         .mode("overwrite")

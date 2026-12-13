@@ -20,6 +20,21 @@ The harness generates daily files ending on the UTC run day. A finite producer e
 
 Batch time starts after generation and includes Spark startup, validation, Delta transformations, PostgreSQL publication and quality summary. Timed validation includes lazy upstream execution. An incremental CPU cost would require a paired run with validation disabled. Bucket size counts object bytes including logs and landing files, excluding PostgreSQL, Kafka, volumes and filesystem overhead. Docker stats samples include individual CPU and memory values. CPU can exceed 100% across multiple cores and peaks between observations may be missed.
 
+## Spark comparison on identical input
+
+The [before and after record](../benchmarks/spark-comparison.json) uses the same seed (41), 10,000 vehicles, three Spark cores and the UTC interval from January 5 through January 11, 2026. Each run used a separate empty Compose project. Both read 128,935 rows. PostgreSQL agreed on 70,000 vehicle-days, 52,544 trips, on-time and due service counts, cost, miles and gallons.
+
+| Implementation | Batch wall time |
+|---|---:|
+| Initial revision `e4bd6d5` | 33.174 s |
+| Optimized batch before lineage journaling | 27.081 s |
+
+The observed difference was 6.09 seconds, or 18.4% less elapsed time in this single pair. Startup, cache and host activity can affect the result. Repeat the trials before interpreting the difference as an expected improvement. The published medium profile above uses different dates.
+
+The [vehicle-day calculation](../src/batch/gold.py) groups the typed Silver rows once, using filtered aggregates for vehicles, trips and maintenance. This removes two joins and retains idle vehicles. Daily outputs distribute dates across up to the configured core count. Adaptive shuffle coalescing remains enabled. Streaming caches each micro-batch before checking for emptiness and releases it in a finally block.
+
+To compare the same workload, set `FLEET_SIZE=10000`, `SEED=41` and `SPARK_CORES=3` in a fresh project per revision. Build each revision separately, run `python scripts/fleet.py generate 2026-01-05 2026-01-12` followed by `python scripts/fleet.py batch 2026-01-05 2026-01-12` and record the successful run's `duration_seconds`. Compare the sums from `fleet_daily` before interpreting timings. Do not mix these volumes with the default 120-vehicle sample.
+
 ## Reproduce
 
 After `python scripts/fleet.py up` run one profile at a time.

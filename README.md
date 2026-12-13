@@ -1,15 +1,17 @@
 # Fleet Intelligence
 
-**An independent data engineering project for fleet analytics, quality control and recovery.** All vehicles and business records are synthetic. Everything runs locally.
+**An independent data engineering project for fleet analytics, quality control and recovery.** All vehicles and business records are synthetic. The default workflow runs locally. AWS publication and Kubernetes deployment are opt-in.
 
 How can a dispatcher trust a utilization report when sensors send duplicate messages, maintenance is overdue and a batch fails midway through publication? This project connects the numbers on the dashboard to the raw inputs, validation results and recovery tests.
 
 - **Live events.** Python publishes vehicle-keyed telemetry and diagnostic events to Kafka. Two checkpointed Spark queries retain raw data, isolate invalid messages, merge accepted events and update five-minute windows.
 - **Daily reporting.** Airflow orchestrates bounded Spark jobs over Delta Lake on MinIO. PostgreSQL stores vehicle history, trip and maintenance facts, telemetry summaries and quality evidence.
+- **Work order changes.** Debezium captures PostgreSQL inserts, updates and deletes. Schema Registry and Avro preserve the data contract. SQL exposes history and the current open orders.
+- **Analytics and operations.** dbt builds tested marts. Three Airflow DAGs handle daily processing, replay and audits. Prometheus and Grafana expose operational measurements. OpenLineage events connect runs to datasets.
 - **Verified recovery.** A repeatable 19-message incident yielded 13 accepted events, five quarantined rows and one duplicate. One accepted event was deliberately late. A forced restart and an injected SQL rollback were tested.
 - **Measured scale.** A local 100,000-vehicle workload processed 2,576,412 batch rows in 221.25 seconds. [Read the methodology and raw measurements](docs/performance.md).
 
-[Two-minute demo](docs/demo-guide.md) · [Test record](IMPLEMENTATION_STATUS.md) · [Delivery report](DELIVERY_REPORT.md) · [Interview materials](docs/career-portfolio.md)
+[Platform extensions](docs/platform-extensions.md) · [Two-minute demo](docs/demo-guide.md) · [Test record](IMPLEMENTATION_STATUS.md) · [Delivery report](DELIVERY_REPORT.md) · [Interview materials](docs/career-portfolio.md)
 
 ![Streamlit fleet analytics from the processed January sample](docs/assets/fleet.png)
 
@@ -43,6 +45,21 @@ python scripts/fleet.py stop
 
 For the single-command guided workflow install the host dependencies in a virtual environment and run `python scripts/fleet.py interview`. It includes a controlled service interruption and an intentional pre-commit failure in the local demo project. See the [walkthrough](docs/demo-guide.md) for a shorter version. Shell entry points are `bash scripts/fleet.sh up` and `.\scripts\fleet.ps1 up`.
 
+## Explore the platform
+
+After loading the sample, run these optional commands. The first inserts a temporary work order, updates and deletes it, then verifies that a separate order remains open.
+
+```bash
+python scripts/fleet.py cdc-demo
+python scripts/fleet.py metrics
+python scripts/fleet.py lineage
+python scripts/fleet.py export
+```
+
+Open [Grafana](http://localhost:13000/d/fleet-health/fleet) with `admin` and `GRAFANA_PASSWORD` from .env. The sample and incident populate the metrics. The export writes a verified aggregate Parquet snapshot to MinIO. See the [operator guide](docs/platform-extensions.md) for dbt, replay, Terraform, S3, Athena and Kubernetes.
+
+![Grafana panels populated by the local Prometheus exporter](docs/assets/grafana.png)
+
 ## Architecture
 
 ```mermaid
@@ -63,6 +80,15 @@ flowchart LR
   Q --> PG
   W --> PG
   PG --> D[Streamlit and Plotly]
+  PG --> M[dbt marts and snapshot]
+  M --> D
+  M --> X[Group-day Parquet]
+  O[Orders WAL] --> C[Debezium]
+  C --> T[Kafka JSON to registered Avro]
+  T --> PG
+  PG --> E[Exporter]
+  K --> E
+  E --> PR[Prometheus] --> GF[Grafana]
 ```
 
 Bronze preserves payloads and origin. Silver enforces typed fields, reference membership and business keys. Gold summarizes vehicle-days, fleet groups, diagnostics and quality. Delta uses Parquet objects. SQL publication stages rows with COPY, rebuilds as-of vehicle assignments and reconciles totals before commit. See [architecture](docs/architecture.md), [data flow](docs/data-flow.md) and [the dimensional model](docs/data-model.md).
@@ -72,6 +98,8 @@ Bronze preserves payloads and origin. Silver enforces typed fields, reference me
 | Ingestion | Python 3.11.11, Kafka 3.9.1 KRaft, confluent-kafka 2.10.0 |
 | Processing | Spark 3.5.5, Delta 3.3.2, Java 17, Hadoop 3.3.4 |
 | Orchestration and storage | Airflow 2.10.5, MinIO, PostgreSQL 16.9 |
+| Analytics and CDC | dbt Core 1.9.8, dbt-postgres 1.9.0, Debezium 3.1.2.Final, Schema Registry 7.9.1 |
+| Monitoring and lineage | Prometheus 3.4.1, Grafana 11.6.1, OpenLineage Python 1.27.0 |
 | Interface and checks | Streamlit 1.45.1, Plotly 6.1.2, pytest, Ruff, GitHub Actions |
 
 [Version pins and compatibility evidence](docs/deployment.md) · [Design decisions](docs/engineering-decisions.md)
@@ -91,15 +119,16 @@ Live windows use a ten-minute watermark. A separate arrival-age rule keeps delib
 In an activated Python 3.11 virtual environment with the stack running, use the following commands. The integration and recovery commands intentionally modify the synthetic demo and stop the live services.
 
 ```bash
-python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
 python scripts/fleet.py test
 python scripts/fleet.py integration
+python scripts/fleet.py coverage
 python scripts/fleet.py recover
 python scripts/fleet.py benchmark small
 ```
 
-The local checks passed 24 unit tests, eight service integration tests, two end-to-end scenarios and a nested Delta verification. A separate dashboard test exercised filtering. GitHub Actions has lightweight push checks and an opt-in Docker workflow. See [testing](docs/testing-strategy.md) for exact commands, test scope and coverage limits.
+Local checks passed 48 unit tests, nine service integration tests, two end-to-end scenarios and a nested Delta assertion. The isolated Docker suite measured **92% statement coverage** of `src` and `dashboard.kpi`. Host unit tests alone measured 36%. Eleven dbt data tests and all three Airflow DAG tests passed. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) runs checks on push and has an opt-in Docker workflow. See [testing](docs/testing-strategy.md) for exact commands, test scope and coverage limits.
 
 ## Limits and next steps
 
-The single-broker, single-machine design has no high availability. Full-history lookups, coalesced local writes and driver-side warehouse loads constrain scaling. Benchmark rates describe finite workloads. Simulated sensor readings and trip accounting have different grains. The development stack is private and unauthenticated at the dashboard. AWS migration is documented only. See [observability](docs/observability.md) and [troubleshooting](docs/troubleshooting.md) for operational guidance.
+The single-broker, single-machine design has no high availability. Full-history lookups, single-partition event merges and driver-side warehouse loads constrain scaling. Benchmark rates describe finite workloads. Simulated sensor readings and trip accounting have different grains. The development stack is private and unauthenticated at the dashboard. AWS and Kubernetes configurations were validated locally. Both live deployments remain unverified. See [observability](docs/observability.md) and [troubleshooting](docs/troubleshooting.md) for operational guidance.

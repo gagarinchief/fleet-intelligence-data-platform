@@ -30,7 +30,7 @@ flowchart TB
 | `gold/telemetry` and `gold/diagnostics` | Per vehicle-day samples and late counts, and per day, code and severity counts when the stream table exists. |
 | `gold/quality` | Per successful batch attempt and rule. Detailed results including blocked attempts and stream checks live in PostgreSQL. |
 
-The date-bounded tables write Parquet data plus a Delta transaction log. Exact day predicates protect unrelated partitions. Small local writes coalesce input before output to control file count. This deliberately limits parallelism. Event tables stay unpartitioned to avoid a directory for each device or sparse daily micro-batch. They accumulate files and the key lookup grows. Production maintenance would need compaction, retention rules and coordinated vacuum scheduling with the oldest stream reader.
+The date-bounded tables write Parquet data plus a Delta transaction log. Exact day predicates protect unrelated partitions. Batch output repartitions by day with at most one shuffle partition per configured core. Incoming event merges coalesce their small inputs. Event tables stay unpartitioned to avoid a directory for each device or sparse daily micro-batch. They accumulate files and the key lookup grows. Production maintenance would need compaction, retention rules and coordinated vacuum scheduling with the oldest stream reader.
 
 ## Streaming example
 
@@ -57,11 +57,9 @@ Additive unknown JSON attributes remain in Bronze but are not projected automati
 ```mermaid
 flowchart LR
   A[Daily UTC interval] --> L[land]
-  L --> S[validate_and_publish]
+  L --> M[validate_manifest] --> S[validate_and_publish]
   S --> V[reconcile]
-  S -->|Task retry| S
-  L -->|Task retry| L
-  V -->|Task retry| V
+  V --> D[dbt_build] --> P[export_parquet]
 ```
 
-The DAG uses two retries with a 30-second delay, one active run and a 45-minute task timeout. Each BashOperator changes to /app and passes the same interval. A manual DAG test at midnight uses the preceding day. For a multi-day historical load supply explicit dates to generate and batch. The stream can run during these tasks because it owns different Delta paths.
+The DAG uses two retries with a 30-second delay, one active run and a 45-minute task timeout. Date-aware tasks pass the same interval. The export takes a complete snapshot of the published group-day mart. A manual DAG test at midnight uses the preceding day. Use the [backfill DAG](platform-extensions.md) for an existing Bronze interval. Use generate, batch and dbt for a new historical range. The stream can run during these tasks because it owns different Delta paths.

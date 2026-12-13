@@ -1,0 +1,337 @@
+{
+  "title": "Fleet Intelligence · Pipeline health",
+  "uid": "fleet-health",
+  "schemaVersion": 40,
+  "version": 1,
+  "refresh": "10s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "tags": [
+    "dataops",
+    "fleet"
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Kafka backlog",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(fleet_kafka_lag)",
+          "instant": true,
+          "legendFormat": "Kafka backlog"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 2,
+      "title": "Unresolved records",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fleet_quarantine_open",
+          "instant": true,
+          "legendFormat": "Unresolved records"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 3,
+      "title": "Failures · 24 hours",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(fleet_failed_runs_24h)",
+          "instant": true,
+          "legendFormat": "Failures · 24 hours"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 4,
+      "title": "Open work orders",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fleet_work_orders_open",
+          "instant": true,
+          "legendFormat": "Open work orders"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "w": 6,
+        "h": 4
+      }
+    },
+    {
+      "id": 5,
+      "title": "Throughput · rows/s",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fleet_rows_per_second",
+          "instant": false,
+          "legendFormat": "{{pipeline}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 6,
+      "title": "Validation pass rate",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fleet_quality_ratio",
+          "instant": false,
+          "legendFormat": "{{dataset}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 7,
+      "title": "Execution time",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fleet_duration_seconds",
+          "instant": false,
+          "legendFormat": "{{pipeline}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 8,
+      "title": "Kafka to validation",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fleet_validation_delay_seconds",
+          "instant": false,
+          "legendFormat": "{{dataset}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 12,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 9,
+      "title": "Source age",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fleet_age_minutes",
+          "instant": false,
+          "legendFormat": "{{dataset}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "m",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "id": 10,
+      "title": "Backlog by partition",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "fleet-prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "fleet_kafka_lag",
+          "instant": false,
+          "legendFormat": "{{topic}} · {{partition}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "palette-classic"
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 20,
+        "w": 12,
+        "h": 8
+      }
+    }
+  ]
+}

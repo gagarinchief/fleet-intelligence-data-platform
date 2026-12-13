@@ -1,0 +1,98 @@
+{
+  "captured_at": "2026-12-13T02:00:51.617755+00:00",
+  "scope": "Local runs on synthetic data. Docker coverage includes the unit suite. Do not sum overlapping counts.",
+  "unit": {
+    "passed": 48,
+    "elapsed_seconds": 1.832
+  },
+  "unit_and_integration": {
+    "passed": 57,
+    "elapsed_seconds": 25.325
+  },
+  "recovery": {
+    "passed": 2,
+    "elapsed_seconds": 160.732
+  },
+  "statement_coverage": {
+    "packages": [
+      "src",
+      "dashboard.kpi"
+    ],
+    "host_only": {
+      "covered_lines": 332,
+      "num_statements": 927
+    },
+    "docker_with_jobs": {
+      "covered_lines": 857,
+      "num_statements": 927,
+      "percent_covered": 92.4487594390507,
+      "percent_covered_display": "92",
+      "missing_lines": 70,
+      "excluded_lines": 0,
+      "percent_statements_covered": 92.4487594390507,
+      "percent_statements_covered_display": "92"
+    }
+  },
+  "airflow_tests": [
+    {
+      "dag": "fleet_daily",
+      "logical_date": "2026-01-15",
+      "state": "success"
+    },
+    {
+      "dag": "fleet_backfill",
+      "logical_date": "2026-01-20",
+      "state": "success"
+    },
+    {
+      "dag": "fleet_quality_audit",
+      "logical_date": "2026-01-21",
+      "state": "success"
+    }
+  ],
+  "dbt": {
+    "models": 3,
+    "snapshots": 1,
+    "data_tests_passed": 11
+  },
+  "isolated_sample_export": {
+    "target": "MinIO",
+    "rows": 56,
+    "trips": 1266,
+    "bytes": 7071
+  },
+  "isolated_cdc_order": [
+    [
+      "c",
+      "OPEN"
+    ],
+    [
+      "u",
+      "DONE"
+    ],
+    [
+      "d",
+      "DONE"
+    ]
+  ],
+  "demo_warehouse": {
+    "lineage_event_counts": {
+      "START": 10,
+      "FAIL": 1,
+      "COMPLETE": 9
+    },
+    "kafka_partitions_observed": 6,
+    "current_work_orders": 2
+  },
+  "monitoring": {
+    "grafana_panels": 10,
+    "prometheus_target": "up",
+    "prometheus_rules": 4
+  },
+  "deployment": {
+    "terraform_mock_tests_passed": 2,
+    "kubeconform_valid_resources": 3,
+    "live_aws": false,
+    "live_kubernetes": false
+  }
+}

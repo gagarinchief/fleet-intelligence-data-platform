@@ -11,3 +11,13 @@ reports/
 *.log
 .idea/
 .vscode/
+
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan
+analytics/target/
+analytics/logs/
+analytics/.user.yml
+*.kubeconfig

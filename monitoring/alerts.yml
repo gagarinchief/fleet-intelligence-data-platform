@@ -1,0 +1,23 @@
+groups:
+  - name: fleet
+    rules:
+      - alert: FleetExporterDown
+        expr: up{job="fleet"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "Fleet metrics unavailable"}
+      - alert: FleetBatchStale
+        expr: time() - fleet_last_success_timestamp_seconds{pipeline="batch"} > 93600 or absent(fleet_last_success_timestamp_seconds{pipeline="batch"})
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "No successful batch observed in 26 hours"}
+      - alert: FleetBacklog
+        expr: sum(fleet_kafka_lag) > 5000
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "More than 5000 unprocessed offsets across observed partitions"}
+      - alert: FleetQualityDrop
+        expr: fleet_quality_ratio < 0.9
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "Validation pass ratio below 90 percent for {{ $labels.dataset }}"}

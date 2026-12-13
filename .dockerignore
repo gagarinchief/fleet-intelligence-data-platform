@@ -5,3 +5,10 @@
 reports
 docs
 sample
+infra/aws/.terraform
+**/*.tfstate*
+**/*.tfvars*
+**/*.tfplan
+**/*.kubeconfig
+analytics/logs
+analytics/target
