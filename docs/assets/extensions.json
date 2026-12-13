@@ -93,6 +93,17 @@
     "terraform_mock_tests_passed": 2,
     "kubeconform_valid_resources": 3,
     "live_aws": false,
-    "live_kubernetes": false
+    "live_kubernetes": true,
+    "kubernetes_smoke": {
+      "observed_at": "2026-12-13T02:07:12+00:00",
+      "environment": "Temporary kind 0.26.0 single-node local cluster",
+      "kubernetes": "1.32.0",
+      "warehouse": "Isolated synthetic PostgreSQL copy with read-only application access",
+      "replicas_ready": 2,
+      "replicas_tested": 2,
+      "service_health_http_status": 200,
+      "dbt_tests_from_cronjob_passed": 11,
+      "cluster_retained": false
+    }
   }
 }

@@ -42,6 +42,7 @@ Start Docker, change to the repository directory and run `python scripts/fleet.p
 | Analytics | 11 dbt data tests passed. The isolated sample exported and reconciled 56 rows and 1,266 trips in MinIO. |
 | CDC | Verified insert, update, delete and remaining active order through Debezium, Avro and SQL. |
 | Monitoring and infrastructure | Prometheus target up, ten Grafana panels, four valid alert rules, two mock Terraform tests and three valid Kubernetes resources. |
+| Kubernetes | Local single-node cluster, 2/2 replicas, Service HTTP 200, both app filters verified and 11 passing tests from the CronJob template. |
 | Recovery | 2 passed on the original project and 2 on a fresh-volume rerun, with a nested lake test each time |
 | Airflow | Daily, backfill and quality audit DAG tests passed. The initial daily version also ran on schedule. Health checks passed for webserver and scheduler. |
 | Dashboard | Three tabs rendered, Atlantic filter reduced vehicle count, three browser screenshots captured |
@@ -72,7 +73,7 @@ One broker and one local driver per job, synthetic reference domain, history-wid
 
 ## 10. Unverified scope
 
-Live AWS and Kubernetes deployments, multi-node failover, sustained load capacity, other host operating systems and crashes at every possible commit boundary were not verified. The automated lab interrupts a stream between epochs. The recorded measurements do not support a production SLA.
+Live AWS publication, managed Kubernetes, multi-node failover, sustained load capacity, other host operating systems and crashes at every possible commit boundary were not verified. The automated lab interrupts a stream between epochs. The recorded measurements do not support a production SLA.
 
 ## 11. Recommended resume bullets
 

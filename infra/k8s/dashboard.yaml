@@ -50,6 +50,5 @@ metadata:
 spec:
   type: ClusterIP
   selector: {app: fleet-dashboard}
-  sessionAffinity: ClientIP
   ports:
     - {port: 8501, targetPort: http, name: http}

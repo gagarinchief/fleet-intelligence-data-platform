@@ -113,7 +113,7 @@ The infrastructure includes a private encrypted bucket, a Glue external table an
 
 ## Optional Kubernetes workloads
 
-Run `up` first to build the local base image. The [Kustomize configuration](../infra/k8s/kustomization.yaml) defines a two-replica Streamlit Deployment, an internal Service with client affinity and a six-hourly dbt test CronJob. These workloads use an existing PostgreSQL warehouse with populated analytics models.
+Run `up` first to build the local base image. The [Kustomize configuration](../infra/k8s/kustomization.yaml) defines a two-replica Streamlit Deployment, an internal ClusterIP Service and a six-hourly dbt test CronJob. These workloads use an existing PostgreSQL warehouse with populated analytics models.
 
 ```bash
 docker build --target dashboard -t fleet-dashboard:1.0.0 -f infra/k8s/Dockerfile .
@@ -130,4 +130,18 @@ kubectl -n fleet-intelligence rollout status deployment/fleet-dashboard
 kubectl -n fleet-intelligence port-forward service/fleet-dashboard 8501:8501
 ```
 
-Both images were exercised as non-root containers with a read-only filesystem and a writable temporary directory. A Kubernetes cluster was unavailable for a live rollout. Kafka, Airflow and persistent data services remain external dependencies.
+### Verify the workloads
+
+In a disposable namespace with populated analytics models, start one test Job from the CronJob template. Use a unique Job name on subsequent runs.
+
+```bash
+kubectl -n fleet-intelligence get endpoints fleet-dashboard
+kubectl -n fleet-intelligence exec deployment/fleet-dashboard -- python -c "from urllib.request import urlopen; print(urlopen('http://fleet-dashboard:8501/_stcore/health',timeout=10).read())"
+kubectl -n fleet-intelligence create job --from=cronjob/fleet-mart-tests verify-dbt
+kubectl -n fleet-intelligence wait --for=condition=complete job/verify-dbt --timeout=120s
+kubectl -n fleet-intelligence logs job/verify-dbt
+```
+
+The local smoke test used kind 0.26.0, Kubernetes 1.32.0 and an isolated PostgreSQL copy with read-only application credentials. Both non-root replicas passed AppTest with 18 metrics and a working group filter. The Service returned HTTP 200 from another Pod. A Job created from the CronJob template passed all 11 dbt tests. The test did not wait for a scheduled tick. The temporary cluster was removed.
+
+The initial ClientIP affinity setting prevented kube-proxy from programming Service routes on this WSL2 kernel because the iptables recent extension was unavailable. The base Service uses the default routing policy. Verify Service connectivity as well as Pod health. Long-lived sessions use a WebSocket. A reconnect can select a different replica. Use tested ingress affinity if session continuity across reconnects is required. Kafka, Airflow and persistent data services remain external dependencies.
