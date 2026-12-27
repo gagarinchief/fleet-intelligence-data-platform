@@ -50,6 +50,7 @@ jobs:
         run: |
           python -m pip install dbt-core==1.9.8 dbt-postgres==1.9.0
           dbt build --profiles-dir .
+          psql -X -v ON_ERROR_STOP=1 -f ../tests/dbt_window.sql
   infrastructure:
     runs-on: ubuntu-24.04
     steps:

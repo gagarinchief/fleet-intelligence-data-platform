@@ -33,10 +33,12 @@ The [dbt project](../analytics/dbt_project.yml) uses a separate interpreter insi
 |---|---|
 | `analytics.fleet_group_day` | One row per operating day and effective group, including idle vehicles. Ratios with zero denominators are null. |
 | `analytics.service_priorities` | Vehicles with missed preventive jobs or more than eight downtime hours over the 30 days ending at the latest mart date. |
+| `analytics.fleet_cost_30d` | Historical group costs, utilization and vehicle-days over a 30-day calendar range. |
+| `analytics.vehicle_reliability` | Repair frequency proxies and downtime rank per vehicle. |
 | `analytics.quality_by_run` | Ratio of passed checks at each run, weighted by evaluation count. |
 | `analytics.observed_assignments` | Snapshot of current assignments observed during dbt builds. Warehouse SCD2 retains the business-effective dates. |
 
-Eleven dbt tests cover keys, values and trip and mileage reconciliation. A failed test blocks downstream tasks. Already committed model updates and upstream Delta and PostgreSQL writes remain visible. Freshness uses the latest run end time, with warning and error thresholds at 26 and 48 hours. Use the independent successful-batch alert to detect repeated failures. The catalog command writes `index.html`, `catalog.json` and `manifest.json` under `fleet/metadata/dbt/` in MinIO.
+Thirty dbt tests cover keys, values, denominators, service costs, trips and mileage. The [v1.2 guide](analytics-recovery.md) covers the analytical graph and failure tests. A failed test blocks downstream tasks. Already committed model updates and upstream Delta and PostgreSQL writes remain visible. Freshness uses the latest run end time, with warning and error thresholds at 26 and 48 hours. Use the independent successful-batch alert to detect repeated failures. The catalog command writes `index.html`, `catalog.json` and `manifest.json` under `fleet/metadata/dbt/` in MinIO.
 
 ## Scheduling and replay
 

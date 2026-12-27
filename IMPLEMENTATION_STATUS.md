@@ -65,3 +65,7 @@ A disposable kind cluster with an isolated warehouse copy exposed a routing prob
 ## v1.1 Spark Standalone
 
 The new profile ran a full sample Bronze replay on three executors. SQL reconciled 1,680 vehicle-days. Restarted the cluster with two workers, confirmed that History Server retained the older runs and scaled back to three. Verified 72 physical plans for the [stored benchmark](benchmarks/scale.json). The [runbook](docs/distributed-spark.md) records timings, workload scope and recovery.
+
+## v1.2 Analytics and fault injection
+
+Built eight dbt models, a snapshot and one exposure. Passed 30 data tests and a calendar boundary fixture. Verified the new Streamlit panels and generated the catalog. Tested three isolated service outages, input truncation and late corrections. The [recorded run](benchmarks/failures.json) includes explicit restart and verification times.

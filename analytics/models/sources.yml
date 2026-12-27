@@ -5,6 +5,7 @@ sources:
     tables:
       - name: fleet_daily
       - name: dim_vehicle
+      - name: fact_maintenance
       - name: fact_trip
       - name: fact_data_quality
       - name: pipeline_run

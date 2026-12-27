@@ -1,0 +1,30 @@
+{
+  "postgres": {
+    "detected_s": 9.281,
+    "recovery_s": 5.454,
+    "error": "OperationalError",
+    "warehouse_unchanged": true
+  },
+  "minio": {
+    "detected_s": 38.89,
+    "recovery_s": 6.453,
+    "error": "MaxRetryError",
+    "warehouse_unchanged": true
+  },
+  "kafka": {
+    "detected_s": 31.422,
+    "recovery_s": 9.328,
+    "error": "Undelivered",
+    "warehouse_unchanged": true
+  },
+  "truncated_landing": {
+    "repair_and_check_s": 0.016,
+    "restored_bytes": 2604
+  },
+  "late_correction": {
+    "wrong_window_rejected": true,
+    "affected_rows": 13,
+    "recovery_s": 4.148,
+    "idempotent": true
+  }
+}

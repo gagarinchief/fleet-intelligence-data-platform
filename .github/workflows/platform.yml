@@ -33,6 +33,7 @@ jobs:
       - name: Pause the demo while coverage runs its own broker and database
         run: docker compose stop dashboard kafka postgres minio
       - run: python scripts/fleet.py coverage
+      - run: python scripts/fleet.py failures
       - name: Resume the populated demo for recovery
         run: docker compose up -d --no-deps --wait postgres kafka minio dashboard
       - run: python scripts/fleet.py recover
@@ -45,6 +46,8 @@ jobs:
         if: always()
         with:
           name: platform-results
-          path: reports/**/*.xml
+          path: |
+            reports/**/*.xml
+            reports/failures.json
       - if: always()
         run: python scripts/fleet.py stop

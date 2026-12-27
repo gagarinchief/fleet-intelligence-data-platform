@@ -193,6 +193,29 @@ with fleet:
                 hide_index=True,
             )
 
+    if query("""select to_regclass('analytics.fleet_cost_30d') is not null
+        and to_regclass('analytics.vehicle_reliability') is not null as ready""").iloc[0, 0]:
+        with st.expander("Maintenance costs and reliability"):
+            st.caption(
+                "All groups / 30 calendar days through the latest published day. Missing days have no weight."
+            )
+            st.dataframe(
+                query("""select day, fleet_group, observed_days, service_cost, miles,
+                    maintenance_per_mile, utilization
+                from analytics.fleet_cost_30d
+                where day=(select max(day) from analytics.fleet_cost_30d)
+                order by fleet_group"""),
+                hide_index=True,
+                use_container_width=True,
+            )
+            st.caption("Top 20 vehicles by downtime. Repair hours use completed repair jobs only.")
+            st.dataframe(
+                query("""select * from analytics.vehicle_reliability
+                order by downtime_rank,vehicle_id limit 20"""),
+                hide_index=True,
+                use_container_width=True,
+            )
+
 runs = query("select * from operations order by started desc limit 250")
 with quality:
     st.caption(

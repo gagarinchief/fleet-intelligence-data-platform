@@ -1,0 +1,43 @@
+version: 2
+models:
+  - name: fleet_cost_30d
+    description: Trailing 30 calendar days per historical fleet group. Missing days have no weight.
+    config:
+      contract:
+        enforced: true
+    columns:
+      - {name: day, data_type: date, data_tests: [not_null]}
+      - {name: fleet_group, data_type: text, data_tests: [not_null]}
+      - {name: group_day_key, data_type: text, data_tests: [unique, not_null]}
+      - name: observed_days
+        data_type: bigint
+        data_tests:
+          - in_bounds: {minimum: 1, maximum: 30}
+      - {name: vehicle_days, data_type: numeric, data_tests: [not_null]}
+      - {name: service_cost, data_type: numeric, data_tests: [in_bounds]}
+      - {name: miles, data_type: double precision, data_tests: [in_bounds]}
+      - {name: maintenance_per_mile, data_type: double precision, data_tests: [in_bounds]}
+      - name: utilization
+        data_type: double precision
+        data_tests:
+          - not_null
+          - in_bounds: {maximum: 1}
+  - name: vehicle_reliability
+    description: Observed repair workload and downtime rank over the latest 30 calendar days.
+    columns:
+      - {name: vehicle_id, data_tests: [not_null, unique]}
+      - {name: repairs, data_tests: [in_bounds]}
+      - {name: mean_repair_hours, data_tests: [in_bounds]}
+      - {name: hours_per_repair, data_tests: [in_bounds]}
+      - name: observed_days
+        data_tests:
+          - in_bounds: {minimum: 1, maximum: 30}
+exposures:
+  - name: fleet_dashboard
+    type: dashboard
+    url: http://localhost:18501
+    owner: {name: Fleet Intelligence}
+    depends_on:
+      - ref('fleet_cost_30d')
+      - ref('vehicle_reliability')
+      - ref('service_priorities')

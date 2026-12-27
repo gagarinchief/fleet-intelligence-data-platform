@@ -56,3 +56,7 @@ A backfill can shift a version start. The loader recomputes boundaries from snap
 | Quality pass rate | 100 × passed rule evaluations / all evaluations in the selected execution history |
 
 An absent denominator displays a dash. Group comparisons use the as-of fleet assignment. The built-in generator emits at most one service per day and attributes all downtime to that day. It does not model overlapping multi-day repairs. Sensor readings are synthetic samples and are not integrated to generate trip mileage. Do not mix their fuel increments with trip gallons.
+
+## Analytical marts
+
+See [v1.2 analytical definitions](analytics-recovery.md) for weighted window calculations, repair denominators, model dependencies and the contract on analytics.fleet_cost_30d.

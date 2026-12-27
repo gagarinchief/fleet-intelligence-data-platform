@@ -1,6 +1,6 @@
 with recent as (
-    select * from {{ source('warehouse','fleet_daily') }}
-    where day > (select max(day) from {{ ref('fleet_group_day') }}) - 30
+    select * from {{ ref('stg_vehicle_day') }}
+    where {{ trailing_month('day') }}
 )
 select vehicle_id, sum(due-on_time) as missed_jobs, sum(downtime) as downtime_hours,
        sum(cost) as service_cost

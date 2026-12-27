@@ -46,3 +46,7 @@ Session advisory locks prevent overlapping cooperating drivers while the lock co
 ## Spark Standalone recovery
 
 Check Spark Master for idle workers before resubmitting. A stopped history service can reindex retained events without rerunning the batch. Restarting a driver requires an explicit replay after verifying affected Delta and PostgreSQL state. See the [cluster runbook](distributed-spark.md).
+
+## Dependency and data fault tests
+
+Use the [failure lab](analytics-recovery.md) to stop private fixtures, validate specific client errors and measure recovery. The lab also tests a damaged landing object and an incorrect incremental refresh window.

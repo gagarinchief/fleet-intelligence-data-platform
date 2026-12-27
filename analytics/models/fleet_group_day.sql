@@ -9,7 +9,7 @@ select day, fleet_group, day::text || '/' || fleet_group as group_day_key,
        sum(miles) / nullif(sum(gallons),0) as mpg,
        sum(on_time)::numeric / nullif(sum(due),0) as compliance,
        sum(cost) as service_cost, avg(downtime) as downtime_per_vehicle
-from {{ source('warehouse','fleet_daily') }}
+from {{ ref('stg_vehicle_day') }}
 {% if is_incremental() %}
 where day >= date '{{ start }}' and day < date '{{ finish }}'
 {% endif %}

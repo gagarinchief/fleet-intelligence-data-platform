@@ -173,6 +173,8 @@ def run(action, *args):
             quiet()
             job("src.data_quality.repair", *args)
             drain()
+        case "failures":
+            subprocess.run([sys.executable, "-m", "scripts.failure_lab"], check=True)
         case "coverage":
             subprocess.run([sys.executable, "-m", "scripts.coverage_host"], check=True)
         case "dbt":
@@ -297,7 +299,7 @@ def run(action, *args):
             dc("--profile", "*", "down", "-v")
         case _:
             raise SystemExit(
-                "Use init | up | cluster [1-3] | cluster-stop | distributed START END [--replay] | scale [--help] | dbt | metrics | cdc | cdc-demo | lineage | export | aws --publish | coverage | backfill | audit | sample | demo | generate START END | batch START END [--replay] | stream | pause | incident | repair ORIGIN FILE | airflow | dag [DATE] | test | integration | recover | interview | benchmark PROFILE | inspect | dashboard | stop | reset --delete-volumes"
+                "Use init | up | cluster [1-3] | cluster-stop | distributed START END [--replay] | scale [--help] | dbt | metrics | cdc | cdc-demo | lineage | export | aws --publish | coverage | failures | backfill | audit | sample | demo | generate START END | batch START END [--replay] | stream | pause | incident | repair ORIGIN FILE | airflow | dag [DATE] | test | integration | recover | interview | benchmark PROFILE | inspect | dashboard | stop | reset --delete-volumes"
             )
 
 

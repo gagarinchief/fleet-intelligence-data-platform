@@ -46,6 +46,12 @@ python scripts/fleet.py stop
 
 For the single-command guided workflow install the host dependencies in a virtual environment and run `python scripts/fleet.py interview`. It includes a controlled service interruption and an intentional pre-commit failure in the local demo project. See the [walkthrough](docs/demo-guide.md) for a shorter version. Shell entry points are `bash scripts/fleet.sh up` and `.\scripts\fleet.ps1 up`.
 
+## v1.2 Analytics and failure recovery
+
+Open **Maintenance costs and reliability** in Fleet analytics to compare trailing 30-day costs per mile and utilization. The vehicle table ranks downtime and separates completed repairs from open work. [Model definitions and recovery steps](docs/analytics-recovery.md) cover eight dbt models, a schema contract, reusable macros and 30 data tests.
+
+After setup run `python scripts/fleet.py failures` to exercise three dependency outages, a truncated object and a correction to an older accounting day in a disposable project. The [measured run](benchmarks/failures.json) caught a refresh of the wrong interval and verified 13 corrected rolling totals without duplicates.
+
 ## Spark v1.1
 
 After loading the sample, start the optional cluster, replay Bronze and compare execution plans.
@@ -140,7 +146,7 @@ python scripts/fleet.py recover
 python scripts/fleet.py benchmark small
 ```
 
-The v1.1 checks passed 52 unit tests and nine integration tests. Earlier recovery tests covered two end-to-end scenarios and a nested Delta assertion. The isolated Docker suite measured **92% statement coverage** of `src` and `dashboard.kpi`. Host unit tests alone measured 36%. Eleven dbt data tests and all three Airflow DAG tests passed. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) runs checks on push and has an opt-in Docker workflow. See [testing](docs/testing-strategy.md) for exact commands, test scope and coverage limits.
+The v1.2 checks passed 57 unit tests and nine integration tests. Earlier recovery tests covered two end-to-end scenarios and a nested Delta assertion. The isolated Docker suite measured **92% statement coverage** of `src` and `dashboard.kpi`. Host unit tests alone measured 36%. Thirty dbt data tests passed. Earlier runs verified all three Airflow DAGs. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) runs checks on push and has an opt-in Docker workflow. See [testing](docs/testing-strategy.md) for exact commands, test scope and coverage limits.
 
 ## Limits and next steps
 
