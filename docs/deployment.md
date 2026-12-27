@@ -47,6 +47,8 @@ The [Delta release matrix](https://docs.delta.io/releases/) documents the Spark 
 
 ## Optional AWS integration
 
+See [EMR Serverless and Glue](aws-pipeline.md) for the v1.3 transformation, IAM scope, local testing and recovery.
+
 The [aggregate export and Terraform guide](platform-extensions.md) covers the implemented S3 and Athena path. The default uses MinIO. No AWS resources were created during local verification.
 
 ### Future migration of the complete Delta lake

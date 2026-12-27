@@ -1,0 +1,8 @@
+{
+  "engine": "Spark SQL on MinIO",
+  "run": "c2491fb0f4834cf390841550956cc98e",
+  "days": 14,
+  "trips": 1266,
+  "distance_hundredths": 22297863,
+  "idle_minutes": 42554
+}

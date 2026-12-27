@@ -30,6 +30,7 @@ jobs:
           docker system df
           df -h /
       - run: python scripts/fleet.py sample
+      - run: python scripts/fleet.py cloud-local
       - name: Pause the demo while coverage runs its own broker and database
         run: docker compose stop dashboard kafka postgres minio
       - run: python scripts/fleet.py coverage

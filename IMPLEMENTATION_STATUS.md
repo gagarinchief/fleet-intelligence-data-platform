@@ -69,3 +69,7 @@ The new profile ran a full sample Bronze replay on three executors. SQL reconcil
 ## v1.2 Analytics and fault injection
 
 Built eight dbt models, a snapshot and one exposure. Passed 30 data tests and a calendar boundary fixture. Verified the new Streamlit panels and generated the catalog. Tested three isolated service outages, input truncation and late corrections. The [recorded run](benchmarks/failures.json) includes explicit restart and verification times.
+
+## v1.3 cloud pipeline
+
+The [AWS implementation](docs/aws-pipeline.md) includes run-specific S3 paths, EMR Serverless, scoped execution permissions, Glue projection, Athena verification and explicit account checks. Two local Spark runs matched the same 14 daily aggregates. Offline AWS tests and Terraform mock plans passed. No live AWS call, infrastructure deployment or cost measurement was performed for this release.

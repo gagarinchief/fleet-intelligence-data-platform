@@ -1,6 +1,6 @@
 # Fleet Intelligence delivery report
 
-Original verification on December 12, 2026 with subsequent v1.1 and v1.2 results below. Independent project, exclusively synthetic inputs. Repository name `fleet-intelligence-data-platform`. The default deployment is local. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) records repository checks.
+Original verification on December 12, 2026 with subsequent v1.1 through v1.3 results below. Independent project, exclusively synthetic inputs. Repository name `fleet-intelligence-data-platform`. The default deployment is local. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) records repository checks.
 
 ## 1. Architecture
 
@@ -36,12 +36,13 @@ Start Docker, change to the repository directory and run `python scripts/fleet.p
 
 | Scope | Observed result |
 |---|---|
-| Fast checks | 57 passed, 36% host-only statement coverage of src and dashboard.kpi |
-| Docker integration | 9 passed, including keyed Kafka round-trip, actual Delta/MinIO and PostgreSQL history |
+| Fast checks | 63 passed, 36% host-only statement coverage of src and dashboard.kpi |
+| Docker integration | 10 passed, including keyed Kafka round-trip, actual Delta/MinIO and PostgreSQL history |
 | Docker coverage | 861 of 935 statements covered in src and dashboard.kpi, 92.09%, including instrumented jobs. The minimum is 85%. |
+| AWS pipeline | [Local Spark and MinIO run](docs/aws-pipeline.md) reconciled 14 daily totals. AWS API request shapes and mock Terraform plans passed offline checks. |
 | Analytics | 30 dbt data tests passed on eight models and a snapshot. The isolated sample exported and reconciled 56 rows and 1,266 trips in MinIO. |
 | CDC | Verified insert, update, delete and remaining active order through Debezium, Avro and SQL. |
-| Monitoring and infrastructure | Prometheus target up, ten Grafana panels, four valid alert rules, two mock Terraform tests and three valid Kubernetes resources. |
+| Monitoring and infrastructure | Prometheus target up, ten Grafana panels, four valid alert rules, four mock Terraform tests and three valid Kubernetes resources. |
 | Kubernetes | Local single-node cluster, 2/2 replicas, Service HTTP 200, both app filters verified and 11 passing tests from the CronJob template. |
 | Failure injection | [Five scenarios](docs/analytics-recovery.md) passed on isolated services, including a late correction affecting 13 group-day rows. |
 | Recovery | 2 passed on the original project and 2 on a fresh-volume rerun, with a nested lake test each time |

@@ -47,6 +47,10 @@ Every Delta path lives inside the MinIO fleet bucket. The dashboard reads commit
 
 Spark defaults to local mode. The [optional Standalone profile](distributed-spark.md) runs batch work on separate executor containers and records events for History Server. This keeps the live topology small while exercising the Kafka connector, Hadoop S3A, Delta transactions and the actual Spark engine. The scheduler uses the same image to avoid a privileged Docker socket. A failed health check is observable through Compose. It does not by itself restart a running container.
 
+## Serverless trip processing
+
+The [v1.3 data path](aws-pipeline.md) reads synthetic trips from S3, computes daily aggregates in EMR Serverless, registers the projected dataset through Terraform and queries it through Athena. It operates independently of the local warehouse.
+
 ## Scale-out path
 
 Start with the recorded workload and inspect Kafka partition distribution, file counts, skew, state size and PostgreSQL copy time. Add replicated brokers, a multi-node Spark runtime, a durable shared checkpoint store and coordinated Delta writers as separate changes. Replace whole-history identity scans with partition-pruned lookups or a maintained key index. Stage parallel warehouse extracts before a single publication transaction. Measure changes with identical input manifests, late records and correctness checks. None of those distributed capabilities is part of the local test results.

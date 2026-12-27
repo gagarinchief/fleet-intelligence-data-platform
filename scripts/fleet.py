@@ -189,6 +189,10 @@ def run(action, *args):
             dc("exec", "-T", "cdc", "python", "-m", "src.cdc.orders", "demo")
         case "lineage":
             job("src.observability.lineage")
+        case "cloud-local":
+            job("cloud.local")
+        case "cloud-aws":
+            subprocess.run([sys.executable, "-m", "cloud.pipeline", *args], check=True)
         case "export":
             job("src.cloud.export")
         case "aws" if args == ("--publish",):
@@ -299,7 +303,7 @@ def run(action, *args):
             dc("--profile", "*", "down", "-v")
         case _:
             raise SystemExit(
-                "Use init | up | cluster [1-3] | cluster-stop | distributed START END [--replay] | scale [--help] | dbt | metrics | cdc | cdc-demo | lineage | export | aws --publish | coverage | failures | backfill | audit | sample | demo | generate START END | batch START END [--replay] | stream | pause | incident | repair ORIGIN FILE | airflow | dag [DATE] | test | integration | recover | interview | benchmark PROFILE | inspect | dashboard | stop | reset --delete-volumes"
+                "Use init | up | cluster [1-3] | cluster-stop | distributed START END [--replay] | scale [--help] | dbt | metrics | cdc | cdc-demo | lineage | cloud-local | cloud-aws --execute --account ID | export | aws --publish | coverage | failures | backfill | audit | sample | demo | generate START END | batch START END [--replay] | stream | pause | incident | repair ORIGIN FILE | airflow | dag [DATE] | test | integration | recover | interview | benchmark PROFILE | inspect | dashboard | stop | reset --delete-volumes"
             )
 
 

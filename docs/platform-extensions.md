@@ -93,6 +93,8 @@ The OpenLineage SDK serializes START, COMPLETE and FAIL events for batch runs an
 
 ## Optional AWS publication
 
+The shared Terraform root also provisions an EMR Serverless application, its role and a projected Glue table. See [v1.3 trip processing](aws-pipeline.md) before applying. This section describes the separate aggregate-only publisher.
+
 The default export writes a single Snappy Parquet snapshot to `fleet/mart/fleet_group_day/current.parquet` in MinIO, reads it back and reconciles row and trip totals. The entire group-level snapshot must fit in the driver's memory. The AWS path publishes the same aggregate fields. It excludes vehicle identifiers, raw events and quarantine payloads.
 
 [Terraform](../infra/aws/main.tf) pins Terraform 1.12.2 and AWS provider 5.100.0. The following validation uses a mock provider and downloads dependencies without provisioning resources.

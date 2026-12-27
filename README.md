@@ -46,6 +46,10 @@ python scripts/fleet.py stop
 
 For the single-command guided workflow install the host dependencies in a virtual environment and run `python scripts/fleet.py interview`. It includes a controlled service interruption and an intentional pre-commit failure in the local demo project. See the [walkthrough](docs/demo-guide.md) for a shorter version. Shell entry points are `bash scripts/fleet.sh up` and `.\scripts\fleet.ps1 up`.
 
+## v1.3 AWS trip pipeline
+
+[Serverless analytics](docs/aws-pipeline.md) processes synthetic trip files through S3, EMR Serverless, Glue Data Catalog and Athena. Terraform defines the infrastructure. After local startup, run `python scripts/fleet.py cloud-local` to execute the same PySpark transformation on MinIO. The [local result](benchmarks/cloud-local.json) reconciles 1,266 trips over 14 UTC days. Live AWS deployment and billing remain unverified.
+
 ## v1.2 Analytics and failure recovery
 
 Open **Maintenance costs and reliability** in Fleet analytics to compare trailing 30-day costs per mile and utilization. The vehicle table ranks downtime and separates completed repairs from open work. [Model definitions and recovery steps](docs/analytics-recovery.md) cover eight dbt models, a schema contract, reusable macros and 30 data tests.
