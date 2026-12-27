@@ -42,3 +42,7 @@ For a targeted rerun use `python scripts/fleet.py batch 2026-01-05 2026-01-19 --
 There is no distributed transaction across Kafka, multiple Delta tables and PostgreSQL. Delivery is at least once within retained input and recoverable checkpoints. Keyed sinks and bounded replacements make reruns converge. Monitoring counts attempts and can include a replay. A driver lost after committing the warehouse but before writing its quality summary may show a failed attempt with business facts already published. Reprocess the full window.
 
 Session advisory locks prevent overlapping cooperating drivers while the lock connection survives. A new owner flags abandoned RUNNING rows as failed without inventing a completion timestamp. Retry connection creation up to DB_ATTEMPTS, default four, with capped exponential delay. An interrupted write rolls back and the caller reruns it. If PostgreSQL itself is unreachable before a run starts, rely on container and Airflow logs. The test does not prove mid-commit crash safety, broker failover or disaster recovery.
+
+## Spark Standalone recovery
+
+Check Spark Master for idle workers before resubmitting. A stopped history service can reindex retained events without rerunning the batch. Restarting a driver requires an explicit replay after verifying affected Delta and PostgreSQL state. See the [cluster runbook](distributed-spark.md).

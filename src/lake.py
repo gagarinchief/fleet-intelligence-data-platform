@@ -1,5 +1,6 @@
 import json
 import os
+import socket
 from pathlib import Path
 
 from delta.tables import DeltaTable
@@ -31,7 +32,29 @@ def session(name: str) -> SparkSession:
         "spark.ui.showConsoleProgress": "false",
         "spark.driver.extraJavaOptions": "-XX:ActiveProcessorCount=4",
     }
-    builder = SparkSession.builder.master(f"local[{cores}]").appName(name)
+    master = os.getenv("FLEET_MASTER") or f"local[{cores}]"
+    if os.getenv("FLEET_EVENTS"):
+        options.update(
+            {
+                "spark.eventLog.enabled": "true",
+                "spark.eventLog.dir": os.environ["FLEET_EVENTS"],
+                "spark.redaction.regex": "(?i)secret|password|token|access[.]?key|credential",
+            }
+        )
+    if master.startswith("spark://"):
+        address = socket.gethostbyname(socket.gethostname())
+        os.environ["SPARK_LOCAL_IP"] = address
+        options.update(
+            {
+                "spark.driver.host": address,
+                "spark.driver.bindAddress": "0.0.0.0",
+                "spark.cores.max": str(cores),
+                "spark.executor.cores": "1",
+                "spark.executor.memory": "1536m",
+                "spark.executor.extraJavaOptions": "-XX:ActiveProcessorCount=1",
+            }
+        )
+    builder = SparkSession.builder.master(master).appName(name)
     for k, v in options.items():
         builder = builder.config(k, v)
     spark = builder.getOrCreate()

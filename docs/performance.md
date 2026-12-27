@@ -1,5 +1,7 @@
 # Measured workload results
 
+See [v1.1 Spark scaling results](distributed-spark.md) for repeated join timings, executor counters and the separate distributed batch replay. The profiles below measure the original local pipelines.
+
 Three single runs on December 12, 2026 used separate, initially empty Compose projects. Hardware was an AMD Ryzen 9 7900X3D, 24 logical CPUs, about 95 GiB host RAM, Windows 10 build 19045 and Docker Desktop with a WSL2 Linux engine 28.0.4 reporting 50,047,991,808 bytes. Spark used local[3], 3 GiB driver heap and a 6 GiB job container limit. See [component pins](deployment.md). The machine also ran development tasks. These captures predate the final per-dataset freshness instrumentation in migration 003. A new run includes that extra measurement. These observations do not establish capacity or a service level.
 
 | Captured JSON | Vehicles × days | Target base events/s | Kafka rows | Accepted | Rejected | Duplicates | Callback seconds | Input rows/s |

@@ -1,12 +1,15 @@
 """Portable launcher for the isolated local Compose project. Python 3.11+."""
 
+import json
 import os
 import secrets
 import subprocess
 import sys
+import time
 import webbrowser
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ["2026-01-05", "2026-01-19"]
@@ -104,6 +107,35 @@ def test_dag(dag, logical_date):
             raise subprocess.CalledProcessError(process.returncode, command)
     if not success:
         raise RuntimeError(f"No successful Airflow run recorded for {dag} on {logical_date}")
+
+
+def available_workers():
+    port = os.getenv("SPARK_MASTER_PORT", "18081")
+    with urlopen(f"http://127.0.0.1:{port}/json/", timeout=5) as response:
+        state = json.load(response)
+    return sum(w["state"] == "ALIVE" and w["coresused"] == 0 for w in state["workers"])
+
+
+def cluster(count="3"):
+    if count not in ("1", "2", "3"):
+        raise SystemExit("Choose 1, 2 or 3 workers")
+    dc("run", "--rm", "--no-deps", "permissions")
+    dc(
+        "up",
+        "-d",
+        "--wait",
+        "--scale",
+        f"spark-worker={count}",
+        "spark-master",
+        "spark-worker",
+        "spark-history",
+    )
+    for _ in range(30):
+        if available_workers() == int(count):
+            print(f"{count} idle workers registered")
+            return
+        time.sleep(1)
+    raise RuntimeError("Workers did not register or are busy")
 
 
 def run(action, *args):
@@ -231,6 +263,28 @@ def run(action, *args):
             run("dag")
             run("recover")
             run("inspect")
+        case "cluster":
+            cluster(*args)
+        case "cluster-stop":
+            dc("stop", "spark-worker", "spark-master", "spark-history")
+        case "distributed":
+            workers = available_workers()
+            if not workers:
+                raise SystemExit("No idle Spark workers")
+            dc(
+                "run",
+                "--rm",
+                "--no-deps",
+                "-e",
+                f"SPARK_CORES={workers}",
+                "spark-driver",
+                "python",
+                "-m",
+                "src.batch.job",
+                *args,
+            )
+        case "scale":
+            subprocess.run([sys.executable, "benchmarks/scale.py", *args], check=True)
         case "benchmark":
             subprocess.run([sys.executable, "benchmarks/run.py", *args], check=True)
         case "dashboard":
@@ -243,7 +297,7 @@ def run(action, *args):
             dc("--profile", "*", "down", "-v")
         case _:
             raise SystemExit(
-                "Use init | up | dbt | metrics | cdc | cdc-demo | lineage | export | aws --publish | coverage | backfill | audit | sample | demo | generate START END | batch START END [--replay] | stream | pause | incident | repair ORIGIN FILE | airflow | dag [DATE] | test | integration | recover | interview | benchmark PROFILE | inspect | dashboard | stop | reset --delete-volumes"
+                "Use init | up | cluster [1-3] | cluster-stop | distributed START END [--replay] | scale [--help] | dbt | metrics | cdc | cdc-demo | lineage | export | aws --publish | coverage | backfill | audit | sample | demo | generate START END | batch START END [--replay] | stream | pause | incident | repair ORIGIN FILE | airflow | dag [DATE] | test | integration | recover | interview | benchmark PROFILE | inspect | dashboard | stop | reset --delete-volumes"
             )
 
 

@@ -45,7 +45,7 @@ Every Delta path lives inside the MinIO fleet bucket. The dashboard reads commit
 | PostgreSQL | Separate fleet and Airflow databases, plus operational history | New drivers require a working connection. |
 | Dashboard | Filters, computes ratios of totals and renders measured activity | Reload after recovery. No fallback metrics. |
 
-Spark runs in local mode in the job containers. There is no separate Spark master or remote worker cluster. This keeps the live topology small while exercising the Kafka connector, Hadoop S3A, Delta transactions and the actual Spark engine. The scheduler uses the same image to avoid a privileged Docker socket. A failed health check is observable through Compose. It does not by itself restart a running container.
+Spark defaults to local mode. The [optional Standalone profile](distributed-spark.md) runs batch work on separate executor containers and records events for History Server. This keeps the live topology small while exercising the Kafka connector, Hadoop S3A, Delta transactions and the actual Spark engine. The scheduler uses the same image to avoid a privileged Docker socket. A failed health check is observable through Compose. It does not by itself restart a running container.
 
 ## Scale-out path
 

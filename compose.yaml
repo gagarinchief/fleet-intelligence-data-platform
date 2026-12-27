@@ -40,7 +40,55 @@ x-air: &air
   volumes:
     - .:/app:ro
     - airflowlogs:/opt/airflow/logs
+x-spark-daemon: &daemon
+  profiles: [cluster]
+  image: fleet-spark:3.5.5
+  entrypoint: ["/home/airflow/.local/lib/python3.11/site-packages/pyspark/bin/spark-class"]
+  environment: &daemonenv
+    SPARK_HOME: /home/airflow/.local/lib/python3.11/site-packages/pyspark
+    SPARK_DAEMON_MEMORY: 512m
+    JAVA_TOOL_OPTIONS: -XX:ActiveProcessorCount=2
+  mem_limit: 1g
 services:
+  spark-master:
+    <<: *daemon
+    command: [org.apache.spark.deploy.master.Master, --host, spark-master]
+    ports: ["127.0.0.1:${SPARK_MASTER_PORT:-18081}:8080"]
+    healthcheck: &sparkcheck
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/json/"]
+      interval: 4s
+      retries: 20
+  spark-worker:
+    <<: *daemon
+    command: [org.apache.spark.deploy.worker.Worker, --cores, "1", --memory, 2g, --work-dir, /tmp/executors, "spark://spark-master:7077"]
+    depends_on:
+      spark-master: {condition: service_healthy}
+    mem_limit: 4g
+    cpus: 1
+    healthcheck:
+      <<: *sparkcheck
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/json/"]
+  spark-history:
+    <<: *daemon
+    environment:
+      <<: *daemonenv
+      SPARK_HISTORY_OPTS: -Dspark.history.fs.logDirectory=file:///events -Dspark.history.fs.update.interval=2s
+    command: [org.apache.spark.deploy.history.HistoryServer]
+    ports: ["127.0.0.1:${SPARK_HISTORY_PORT:-18082}:18080"]
+    volumes: [sparklogs:/events:ro]
+    healthcheck:
+      <<: *sparkcheck
+      test: ["CMD", "curl", "-fsS", "http://localhost:18080/api/v1/applications"]
+  spark-driver:
+    <<: *job
+    profiles: [cluster]
+    environment:
+      <<: *env
+      SPARK_LOCAL_IP: ""
+      FLEET_MASTER: spark://spark-master:7077
+      FLEET_EVENTS: file:///events
+    volumes: [".:/app:ro", "sparklogs:/events"]
+    command: ["python", "-m", "src.batch.job", "--help"]
   postgres:
     image: postgres:16.9-bookworm
     environment:
@@ -70,8 +118,8 @@ services:
       retries: 20
   permissions:
     image: python:3.11.11-slim-bookworm
-    volumes: [broker:/broker, state:/checkpoints, airflowlogs:/logs]
-    command: ["sh","-ec","chown 1000:1000 /broker && chown 50000:0 /checkpoints /logs"]
+    volumes: [broker:/broker, state:/checkpoints, airflowlogs:/logs, sparklogs:/events]
+    command: ["sh","-ec","chown 1000:1000 /broker && chown 50000:0 /checkpoints /logs /events"]
   kafka:
     depends_on: {permissions: {condition: service_completed_successfully}}
     image: apache/kafka:3.9.1
@@ -255,6 +303,7 @@ services:
 networks:
   default: {driver: bridge}
 volumes:
+  sparklogs:
   pg:
   lake:
   state:

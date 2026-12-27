@@ -1,6 +1,6 @@
 # Fleet Intelligence delivery report
 
-Local verification on December 12, 2026. Independent project, exclusively synthetic inputs. Repository name `fleet-intelligence-data-platform`. The default deployment is local. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) records repository checks.
+Original verification on December 12, 2026 with subsequent v1.1 results below. Independent project, exclusively synthetic inputs. Repository name `fleet-intelligence-data-platform`. The default deployment is local. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) records repository checks.
 
 ## 1. Architecture
 
@@ -36,9 +36,9 @@ Start Docker, change to the repository directory and run `python scripts/fleet.p
 
 | Scope | Observed result |
 |---|---|
-| Fast checks | 48 passed, 36% host-only statement coverage of src and dashboard.kpi |
+| Fast checks | 52 passed, 36% host-only statement coverage of src and dashboard.kpi |
 | Docker integration | 9 passed, including keyed Kafka round-trip, actual Delta/MinIO and PostgreSQL history |
-| Docker coverage | 857 of 927 statements covered in src and dashboard.kpi, 92.45%, including instrumented jobs. The minimum is 85%. |
+| Docker coverage | 861 of 935 statements covered in src and dashboard.kpi, 92.09%, including instrumented jobs. The minimum is 85%. |
 | Analytics | 11 dbt data tests passed. The isolated sample exported and reconciled 56 rows and 1,266 trips in MinIO. |
 | CDC | Verified insert, update, delete and remaining active order through Debezium, Avro and SQL. |
 | Monitoring and infrastructure | Prometheus target up, ten Grafana panels, four valid alert rules, two mock Terraform tests and three valid Kubernetes resources. |
@@ -49,11 +49,13 @@ Start Docker, change to the repository directory and run `python scripts/fleet.p
 | Benchmarks | Arithmetic checks passed against each of the three JSON reports |
 | Local infrastructure | Clean Compose project brought up PostgreSQL, Kafka, MinIO and Streamlit. Continuous ingestion ran alongside scheduled processing. |
 
-The [extended checks](docs/assets/extensions.json) summarize the current test scope. The original [verification snapshot](docs/assets/verification.json) contains sanitized JUnit results, unit coverage counts, actual Airflow runs, database observations and the sample KPI inputs.
+The [extended checks](docs/assets/extensions.json) retain the pre-v1.1 baseline. The original [verification snapshot](docs/assets/verification.json) contains sanitized JUnit results, unit coverage counts, actual Airflow runs, database observations and the sample KPI inputs.
 
 The initial rollback test retained 1,266 sample trips and the replay returned the same count. The live producer flushed 803 messages on shutdown. One corrected event was verified in Silver and resolved in quarantine. The [implementation log](IMPLEMENTATION_STATUS.md) records issues found and fixed.
 
 ## 7. Measured results
+
+The [v1.1 Standalone comparison](docs/distributed-spark.md) covers 60 measured queries and 12 warm-ups. Two three-worker replays reconciled 1,680 vehicle-days each. The runs took 40.03 and 43.64 seconds on existing volumes. The earlier finite profiles follow.
 
 | Vehicles | Batch rows | Batch seconds | Kafka rows | Callback seconds |
 |---:|---:|---:|---:|---:|

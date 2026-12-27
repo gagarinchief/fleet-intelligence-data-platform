@@ -17,6 +17,8 @@ The launcher writes a private, ignored .env with randomly generated passwords wh
 
 ## Modes and ownership
 
+For the optional Spark master, scaled workers, event volume and History Server see [Spark Standalone](distributed-spark.md).
+
 - `up` builds pinned images, waits for storage and Kafka, creates bucket/topics, applies ordered SQL files once and starts the dashboard. The source is mounted read-only. Restart the dashboard after code edits.
 - `stream` starts continuous ingestion and a producer. `pause` stops both without removing state. A running producer keeps creating data, so stop it after the demo.
 - `airflow` migrates the metadata database and runs scheduler and webserver. Unpause the DAG in the UI or with `docker compose exec -T scheduler airflow dags unpause fleet_daily`. The DAG runs daily on the closed interval. For immediate testing use the launcher’s dag command.

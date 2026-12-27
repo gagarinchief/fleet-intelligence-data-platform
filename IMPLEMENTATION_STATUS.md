@@ -61,3 +61,7 @@ Added migration 003 for dataset age and Kafka publication-to-validation latency.
 ## Kubernetes regression
 
 A disposable kind cluster with an isolated warehouse copy exposed a routing problem that static checks missed. Both replicas were ready but the Service timed out because the local kernel lacked the iptables recent extension. Removed the ClientIP dependency. Verified HTTP 200 from a separate Pod, both replicas' app metrics and filter, and 11 successful dbt tests from a manually instantiated CronJob. Removed the temporary cluster and its dedicated kubeconfig.
+
+## v1.1 Spark Standalone
+
+The new profile ran a full sample Bronze replay on three executors. SQL reconciled 1,680 vehicle-days. Restarted the cluster with two workers, confirmed that History Server retained the older runs and scaled back to three. Verified 72 physical plans for the [stored benchmark](benchmarks/scale.json). The [runbook](docs/distributed-spark.md) records timings, workload scope and recovery.

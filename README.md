@@ -9,6 +9,7 @@ How can a dispatcher trust a utilization report when sensors send duplicate mess
 - **Work order changes.** Debezium captures PostgreSQL inserts, updates and deletes. Schema Registry and Avro preserve the data contract. SQL exposes history and the current open orders.
 - **Analytics and operations.** dbt builds tested marts. Three Airflow DAGs handle daily processing, replay and audits. Prometheus and Grafana expose operational measurements. OpenLineage events connect runs to datasets.
 - **Verified recovery.** A repeatable 19-message incident yielded 13 accepted events, five quarantined rows and one duplicate. One accepted event was deliberately late. A forced restart and an injected SQL rollback were tested.
+- **Distributed Spark.** A Standalone master schedules up to three worker containers. The [v1.1 benchmark](docs/distributed-spark.md) compares local execution and one to three executors with 60 measured queries. History Server verifies the physical plans and executor activity.
 - **Measured scale.** A local 100,000-vehicle workload processed 2,576,412 batch rows in 221.25 seconds. [Read the methodology and raw measurements](docs/performance.md).
 
 [Platform extensions](docs/platform-extensions.md) · [Two-minute demo](docs/demo-guide.md) · [Test record](IMPLEMENTATION_STATUS.md) · [Delivery report](DELIVERY_REPORT.md) · [Interview materials](docs/career-portfolio.md)
@@ -44,6 +45,18 @@ python scripts/fleet.py stop
 ```
 
 For the single-command guided workflow install the host dependencies in a virtual environment and run `python scripts/fleet.py interview`. It includes a controlled service interruption and an intentional pre-commit failure in the local demo project. See the [walkthrough](docs/demo-guide.md) for a shorter version. Shell entry points are `bash scripts/fleet.sh up` and `.\scripts\fleet.ps1 up`.
+
+## Spark v1.1
+
+After loading the sample, start the optional cluster, replay Bronze and compare execution plans.
+
+```bash
+python scripts/fleet.py cluster 3
+python scripts/fleet.py distributed 2026-01-05 2026-01-19 --replay
+python scripts/fleet.py scale
+```
+
+Open [Master](http://127.0.0.1:18081) and [History Server](http://127.0.0.1:18082). The [runbook](docs/distributed-spark.md) covers resource sizing, result validation and shutdown. On the three-million-trip join, median broadcast times were 165 ms locally, 379 ms with one worker and 304 ms with three workers on the same host.
 
 ## Explore the platform
 
@@ -127,7 +140,7 @@ python scripts/fleet.py recover
 python scripts/fleet.py benchmark small
 ```
 
-Local checks passed 48 unit tests, nine service integration tests, two end-to-end scenarios and a nested Delta assertion. The isolated Docker suite measured **92% statement coverage** of `src` and `dashboard.kpi`. Host unit tests alone measured 36%. Eleven dbt data tests and all three Airflow DAG tests passed. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) runs checks on push and has an opt-in Docker workflow. See [testing](docs/testing-strategy.md) for exact commands, test scope and coverage limits.
+The v1.1 checks passed 52 unit tests and nine integration tests. Earlier recovery tests covered two end-to-end scenarios and a nested Delta assertion. The isolated Docker suite measured **92% statement coverage** of `src` and `dashboard.kpi`. Host unit tests alone measured 36%. Eleven dbt data tests and all three Airflow DAG tests passed. [GitHub Actions](https://github.com/gagarinchief/fleet-intelligence-data-platform/actions) runs checks on push and has an opt-in Docker workflow. See [testing](docs/testing-strategy.md) for exact commands, test scope and coverage limits.
 
 ## Limits and next steps
 

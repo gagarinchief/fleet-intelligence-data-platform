@@ -1,5 +1,7 @@
 # Testing strategy
 
+The [Standalone smoke job](../.github/workflows/spark.yml) builds the Spark image and runs local, one-worker and two-worker queries. It validates aggregates, SQL plans and actual task counts through the History Server API. The [full benchmark](distributed-spark.md) uses five repetitions per case. The performance tests also verify the stored summaries.
+
 Install `requirements-dev.txt` in the host environment. Start the lightweight stack before Docker tests. Use the default 120 vehicles and a disposable project without other producers while testing.
 
 | Command from the repository root | Scope |
