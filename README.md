@@ -1,6 +1,10 @@
 # Fleet Intelligence
 
-**An independent data engineering project for fleet analytics, quality control and recovery.** All vehicles and business records are synthetic. The default workflow runs locally. AWS publication and Kubernetes deployment are opt-in.
+**A fleet analytics platform inspired by my experience working with a similar system in production.**
+
+At my current company, I work with a data platform that supports fleet operations. I built Fleet Intelligence independently to show how I approach problems such as duplicate sensor readings, late data and recovery after a failed batch. Using synthetic data lets me share the code and reproduce failures without exposing proprietary code or business records.
+
+All benchmarks, screenshots and recovery results in this repository come from runs of Fleet Intelligence. They describe the public project only.
 
 How can a dispatcher trust a utilization report when sensors send duplicate messages, maintenance is overdue and a batch fails midway through publication? This project connects the numbers on the dashboard to the raw inputs, validation results and recovery tests.
 
@@ -19,6 +23,8 @@ How can a dispatcher trust a utilization report when sensors send duplicate mess
 The historical sample contains 1,680 vehicle-days. Of those, 1,266 had trips, so utilization was 75.4%. Of 123 preventive jobs due, 100 were completed on time, or 81.3%. These figures come from the same warehouse queries used by Streamlit.
 
 ## Quick Start
+
+The default workflow runs locally. AWS publication and Kubernetes deployment are opt-in.
 
 Use Docker Desktop with Linux containers or Docker Engine with Compose v2 and Python 3.11. Run from the repository root. First launch downloads dependencies and compiles the pinned MinIO source release. For a dashboard-only run, the launcher uses the Python standard library.
 
